@@ -1,0 +1,26 @@
+.build/
+dist/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.dSYM
+client_secret*.json
+
+GoogleDesktop.json
+
+Windows/Build/node_modules/
+node_modules/
+.env
+.env.*
+*.p12
+*.p8
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+YouTube.json
+kadr.json
+credentials*.json
+token*.json
+# The Pages site is maintained in a separate repository.
+/Docs/site/

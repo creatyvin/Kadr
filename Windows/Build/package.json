@@ -1,0 +1,9 @@
+{
+  "name": "kadr-packaging",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@electron/asar": "^4.3.4",
+    "resedit": "^2.0.3"
+  }
+}

@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Kadr использует выбранную камеру для фото, видео и круглого изображения поверх записи экрана.";
+"NSMicrophoneUsageDescription" = "Kadr записывает голос в локальное видео, когда вы включаете микрофон.";
+"NSScreenCaptureUsageDescription" = "Kadr делает снимки экрана и записывает выбранный монитор по вашей команде.";
+"NSDocumentsFolderUsageDescription" = "Kadr проверяет выбранную папку записей Zoom на наличие готовых MP4.";

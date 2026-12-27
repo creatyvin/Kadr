@@ -1,0 +1,56 @@
+# Distribution builds
+
+The scripts run on an Apple Silicon Mac with Swift 6, the macOS SDK, Python 3.12 and Node 24. Each user signs in separately. Never add a user grant, Keychain export, personal client or development profile to an installer.
+
+## Public releases
+
+Start in a clean checkout. Run the following commands in one shell before the packaging and checking commands below. This builds the icon assets, excludes the team registration and puts both installers in `dist/public/`.
+
+```sh
+unset KADR_GOOGLE_DESKTOP KADR_GOOGLE_PROJECT
+export KADR_PUBLIC=1
+./Scripts/build.sh
+```
+
+Keep this setting for the checks and collection step. Inspect the DMG and extracted Windows archive for the absence of GoogleDesktop.json before releasing.
+
+## Private team builds
+
+For a separate internal build, unset KADR_PUBLIC. Start with a clean build directory and an empty destination for this version. Use a team build in dist/Kadr.app or build it with Scripts/build.sh and the environment variables KADR_GOOGLE_DESKTOP (path outside the source tree) and KADR_GOOGLE_PROJECT (kadr-desktop). This edition bundles the desktop registration in both packages. Keep it off public release pages.
+
+## macOS universal DMG
+
+Install dmgbuild 2.0.0 and Pillow into .build/share/tools/venv or set DMGBUILD to a compatible dmgbuild executable. The macOS check requires Rosetta for the Intel test on Apple Silicon.
+
+```sh
+./Scripts/test.sh
+./Scripts/package-mac.sh
+./Scripts/check-dmg.sh
+```
+
+The DMG holds the app and an Applications shortcut. The check mounts it read-only, verifies both code signatures and compares the OAuth registration and the bundled test video. It runs the diagnostic mode under arm64 and x86_64. This macOS build has an ad hoc signature and has not been notarized.
+
+## Windows x64 preview
+
+The implementation in Windows uses Electron, Chromium MediaRecorder, the system browser and per-user Windows encrypted storage. The UI is Russian. The README in Docs/Start.ru.txt covers its main differences from the Mac app.
+
+Use makensis 3.13 on PATH. Download electron-v45.8.2-win32-x64.zip from the [Electron release](https://github.com/electron/electron/releases/tag/v45.8.2) to .build/share/downloads/verified-electron-v45.8.2-win32-x64.zip. The build verifies its SHA-256 before extraction. It brands the binary with the Kadr icon, checks the exact contents of app.asar and packages the runtime with its license notices. The per-user installer writes Start menu and desktop shortcuts. Its uninstaller only removes the listed program files, shortcuts and registry entries.
+
+```sh
+npm ci --prefix Windows/Build --ignore-scripts
+node --test Windows/Build/check.cjs
+./Scripts/package-windows.sh
+SEVEN_ZIP="$(command -v 7zz)" PYTHON="$(command -v python3)" ./Scripts/check-windows.sh
+```
+
+The check requires 7-Zip with NSIS support and Python with pefile. It extracts the installer to a temporary directory, compares every payload file to the build and verifies PE metadata, including the x64 application and the installer and uninstaller. The installer does not carry an Authenticode signature.
+
+Before general rollout, run the preview under a standard Windows account. Check installation, desktop and tray launch, screenshot annotations, screen and camera capture, microphone, pause, playback, private test upload to an authorized channel, old Zoom file exclusion, a newly recorded Zoom meeting, restart and uninstall. Use disposable test data. Packaging tests on a Mac cannot validate Windows permissions, drivers or registry changes.
+
+## Hand-off
+
+```sh
+./Scripts/collect-installers.sh
+```
+
+Share the folder for the specific version in dist, or just the matching installer and the quick-start file. Keep the staging area, local settings and all other dist files on the build machine.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.googleusercontent.com https://*.ggpht.com https://*.ytimg.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kadr</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<header><img src="logo.png" width="40" height="40" alt=""><b>Kadr</b>
+<nav><button data-view="record" class="selected">Съёмка</button><button data-view="youtube">YouTube и Zoom</button><button data-view="settings">Настройки</button></nav>
+<button id="snap" class="primary">Снимок экрана</button></header>
+<main>
+<section id="record">
+<div class="between"><h1>Запись</h1><span id="keys"></span></div>
+<div class="card">
+<div class="line"><label>Режим<select id="mode"><option value="screen">Экран</option><option value="both">Экран и камера</option><option value="camera">Камера</option></select></label>
+<label id="monitorRow">Дисплей<select id="monitor"></select></label>
+<label class="check"><input type="checkbox" id="mic"> Микрофон</label></div>
+<div id="stage"><div id="intro"><img src="logo.png" alt="" width="90"><strong>Готово к записи</strong><span>Выберите режим и нажмите «Начать запись».</span></div>
+<video id="preview" muted autoplay playsinline hidden></video></div>
+<div id="recordBar" class="line"><span id="clock">00:00</span><button id="photo">Сделать фото</button>
+<button id="start" class="primary">● Начать запись</button><button id="pause" hidden>Пауза</button><button class="stop" id="stop" hidden>■ Стоп</button></div>
+<p id="destination"></p>
+</div>
+<div id="recent" class="card" hidden><div class="between"><strong id="filename"></strong><button id="play">Открыть файл</button></div>
+<div class="line"><select id="lastChannel"></select><button id="sendLatest">Загрузить на YouTube</button></div></div>
+</section>
+<section id="youtube" hidden>
+<div class="between"><h1>Каналы YouTube</h1><button id="refresh">Обновить</button><button id="add">＋ Войти через Google</button></div>
+<div class="card" id="login" hidden>
+<div id="before">
+<strong>Подключить канал</strong>
+<p id="ownClient" hidden>В версии с GitHub после нажатия «Войти через Google» выберите свой файл JSON для приложения Desktop app из Google Cloud с включённым YouTube Data API v3. Затем откроется браузер. Для локальной записи вход не нужен.</p>
+<p>Выберите почту в браузере и подтвердите канал здесь. Kadr запрашивает данные канала и разрешение загружать видео через YouTube API. Доступ хранится на этом компьютере в профиле Windows. При отключении канала можно отозвать доступ и в Google.</p>
+<input id="target" placeholder="@псевдоним или ID канала (необязательно)">
+<div class="line"><button class="link" data-link="privacy">Политика Kadr</button><button class="link" data-link="terms">Условия YouTube</button><button class="link" data-link="google">Политика Google</button><button class="link" data-link="revoke">Отозвать доступ</button></div>
+<label class="check"><input id="agree" type="checkbox"> Принимаю условия YouTube и согласен на обработку данных.</label>
+<button class="google" id="connect" disabled><img src="GoogleMark.png" alt="" width="22">Войти через Google</button></div>
+<div id="waiting" hidden><strong>Ожидаем ответа Google…</strong><p>Завершите вход в браузере. Окно Kadr можно свернуть.</p><button id="mini">Свернуть</button></div>
+<div id="choices" hidden><strong>Проверьте канал перед подключением</strong><div id="offered"></div>
+<p>Если канал не появился, проверьте канал по умолчанию. Приглашение редактора в Studio само по себе не даёт прав через API.</p>
+<div class="line"><button data-link="switch">Сменить канал YouTube</button><button data-link="defaults">Канал по умолчанию</button><button id="retryLogin">Другой вход</button></div></div>
+<button id="cancel" class="link">Отмена</button></div>
+<div id="channels" class="card"></div>
+<div class="card">
+<h2>Автозагрузка</h2><p>Только новые записи. Доступ закрытый. Получите согласие участников перед записью и отправкой.</p>
+<div id="rules"></div>
+<div class="line"><button data-folder="zoom">Папка Zoom…</button><span id="zoomPath" class="path"></span></div></div>
+<div class="card"><div class="between"><h2>Загрузки и ссылки</h2><button class="link" data-link="studio">YouTube Studio ↗</button></div>
+<div class="line"><select id="manual"></select><button id="upload">Выбрать видео…</button></div>
+<p>После загрузки Kadr копирует ссылку. Для просмотра закрытой записи одной ссылки недостаточно.</p>
+<div id="jobs"></div></div>
+</section>
+<section id="settings" hidden><h1>Настройки</h1>
+<div class="card"><h2>Папки сохранения</h2>
+<p>Скриншоты и фото</p><div class="line"><span class="path" id="photoPath"></span><button data-show="photo">Открыть</button><button data-folder="photo">Выбрать…</button></div>
+<p>Видео</p><div class="line"><span class="path" id="moviePath"></span><button data-show="movie">Открыть</button><button data-folder="movie">Выбрать…</button></div></div>
+<div class="card"><h2>Запуск</h2><label class="check"><input id="startup" type="checkbox"> Запускать Kadr при входе в Windows</label><p>При закрытии окна Kadr остаётся в области уведомлений. Для выхода используйте меню значка рядом с часами.</p></div>
+<div class="card"><h2>Клавиши</h2><p id="allkeys"></p><p>В редакторе снимка нажмите Z для стрелки, A для рамки или Q для карандаша. Ctrl+C копирует выделение, Ctrl+S сохраняет PNG.</p></div>
+<p>Kadr 0.12.0 · Windows x64 · Предварительная версия</p></section>
+</main><div id="toast" role="status" hidden></div>
+<script src="app.js"></script><script src="recorder.js"></script>
+</body></html>

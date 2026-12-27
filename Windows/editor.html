@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>Kadr · Снимок</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0f1930;font:14px "Segoe UI",sans-serif}canvas{width:100vw;height:100vh;display:block;cursor:crosshair;touch-action:none}aside{position:fixed;display:flex;padding:5px;align-items:center;gap:4px;background:#142039;color:white;border:1px solid #ffffff3d;border-radius:12px;box-shadow:0 6px 24px #09173555}
+button{color:white;border:0;background:transparent;height:35px;min-width:34px;border-radius:7px;cursor:pointer;font-size:19px}button:hover,.on{background:#324567}.go{background:#46ead4;color:#142039;font-size:14px;padding:0 12px}.go:hover{background:#70ffe3}
+#color{border-radius:50%;min-width:19px;height:19px;margin:6px;border:2px solid #fff}
+#hint{position:fixed;top:7%;left:50%;transform:translateX(-50%);border-radius:12px;background:#101b32ed;color:white;padding:12px 20px;pointer-events:none}
+#size{font-size:12px;color:#cad3e2;margin:0 5px} [hidden]{display:none}
+</style></head>
+<body><canvas id="canvas"></canvas><div id="hint">Выделите область мышью · Ctrl+A весь экран · Esc отмена</div>
+<aside id="tools" hidden><span id="size"></span>
+<button data-tool="select" title="Область">⌖</button><button data-tool="arrow" title="Стрелка (Z)">↗</button>
+<button data-tool="box" title="Рамка (A)">□</button><button data-tool="pen" title="Карандаш (Q)">✎</button>
+<button id="color" title="Цвет (Shift)"></button><button id="undo" title="Отменить действие (Ctrl+Z)">↶</button>
+<button id="redo" title="Вернуть действие (Ctrl+Y)">↷</button>
+<button id="save" title="Сохранить PNG (Ctrl+S)">⤓</button><button class="go" id="copy" title="Ctrl+C или пробел">Копировать</button><button id="exit" title="Закрыть (Esc)">×</button></aside>
+<script src="editor.js"></script></body></html>

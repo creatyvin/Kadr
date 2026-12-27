@@ -1,0 +1,19 @@
+import os
+app = defines['app']
+files = [app]
+symlinks = {'Applications': '/Applications'}
+icon = os.path.join(app, 'Contents', 'Resources', 'AppIcon.icns')
+background = defines['background']
+window_rect = ((160, 140), (640, 376))
+icon_locations = {'Kadr.app': (154, 168), 'Applications': (486, 168)}
+default_view = 'icon-view'
+icon_size = 108
+text_size = 14
+format = 'UDZO'
+show_toolbar = False
+show_status_bar = False
+show_tab_view = False
+show_pathbar = False
+show_sidebar = False
+include_icon_view_settings = True
+include_list_view_settings = False

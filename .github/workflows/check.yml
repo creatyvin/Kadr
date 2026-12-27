@@ -1,0 +1,35 @@
+name: Kadr checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./Scripts/build.sh
+      - run: ./Scripts/test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kadr-arm64
+          path: dist/Kadr-arm64.zip
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test Windows/Build/check.cjs

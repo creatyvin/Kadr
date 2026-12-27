@@ -1,0 +1,64 @@
+name: Check Windows installer
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published Kadr release tag
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download published installer and SHA-256
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid version' }
+          gh release download "$env:TAG" -R "$env:GITHUB_REPOSITORY" --pattern "*-Windows-x64-Setup.exe" --pattern "SHA256SUMS.txt"
+          if ($LASTEXITCODE) { throw 'Missing artifacts' }
+      - name: Verify and install in the disposable runner profile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem -File -Filter 'Kadr-*-Windows-x64-Setup.exe'
+          if ($setup.Count -ne 1) { throw 'Expected one installer' }
+          $sha = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash
+          if ((Get-Content SHA256SUMS.txt) -notcontains "$sha  $($setup.Name)") { throw 'Hash mismatch' }
+          $install = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Setup failed' }
+          $folder = Join-Path $env:LOCALAPPDATA 'Programs\Kadr'
+          $app = Join-Path $folder 'Kadr.exe'
+          foreach ($item in 'Kadr.exe','resources\app.asar','resources\Kadr-test.mp4','Uninstall.exe') {
+            if (!(Test-Path (Join-Path $folder $item))) { throw "Missing $item" }
+          }
+          $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+          if (!(Test-Path (Join-Path $desktop 'Kadr.lnk'))) { throw 'No desktop shortcut' }
+          $programs = [Environment]::GetFolderPath('Programs')
+          if (!(Test-Path (Join-Path $programs 'Kadr.lnk'))) { throw 'No Start menu shortcut' }
+          $profilePath = Join-Path $env:RUNNER_TEMP 'kadr-check'
+          $process = Start-Process -FilePath $app -ArgumentList ('--user-data-dir="' + $profilePath + '"') -PassThru
+          try {
+            for ($i=0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              $process.Refresh()
+              if ($process.HasExited) { throw 'Kadr exited early' }
+              if ($process.MainWindowHandle -and $process.MainWindowTitle -eq 'Kadr') { break }
+            }
+            if (!$process.MainWindowHandle -or $process.MainWindowTitle -ne 'Kadr') { throw 'Window did not open' }
+            $state = Get-Content (Join-Path $profilePath 'kadr.json') -Raw | ConvertFrom-Json
+            if ($state.kadr.auto -or $state.zoom.auto -or $state.channels.Count) { throw 'Unexpected profile' }
+            Write-Output 'Installed Kadr and opened its main window with an empty profile.'
+          } finally {
+            if (!$process.HasExited) { $process.Kill($true); $process.WaitForExit() }
+          }
+          $remove = Start-Process -FilePath (Join-Path $folder 'Uninstall.exe') -ArgumentList '/S' -PassThru -Wait
+          if ($remove.ExitCode -ne 0 -or (Test-Path $app)) { throw 'Uninstall failed' }
+          Write-Output 'Uninstalled Kadr.'

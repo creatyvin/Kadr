@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Kadr uses your selected camera for photos, video and the camera circle in screen recordings.";
+"NSMicrophoneUsageDescription" = "Include your voice in a local video when you enable the microphone.";
+"NSScreenCaptureUsageDescription" = "Kadr captures screenshots and records the selected display when you start a screen recording.";
+"NSDocumentsFolderUsageDescription" = "Kadr checks the Zoom recordings folder you select for finished MP4 files.";
