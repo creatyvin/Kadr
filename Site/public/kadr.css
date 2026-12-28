@@ -9,6 +9,15 @@ header,.brand,nav,.git,.release,.downloads,.download,.tools,.tools button,.switc
 header{height:94px;justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand{gap:10px;font-size:30px;font-weight:720;letter-spacing:-1.6px}
 .brand img{filter:drop-shadow(0 3px 4px #0e23341b)}
+.header-actions,.languages{display:flex;align-items:center}
+.header-actions{gap:clamp(12px,1.5vw,24px)}
+.languages{padding:3px;border:1px solid #c8d3ce;border-radius:99px;gap:2px}
+.languages a{display:grid;place-items:center;min-width:40px;height:35px;border-radius:99px;color:var(--muted);font-size:13px;font-weight:600}
+.languages a:hover{color:var(--green);background:#e8f4ec}
+.languages a[aria-current]{background:var(--green);color:white}
+.back{font-size:15px}
+@media(max-width:760px){.git span,.git .tiny{display:none}.header-actions .git{padding:10px}}
+@media(max-width:365px){.back{display:none}}
 nav{gap:clamp(23px,3vw,49px);font-size:15px;font-weight:500;letter-spacing:-.24px}
 .git{gap:9px;font-size:15px;font-weight:580;border:1px solid #c8d3ce;border-radius:99px;padding:9px 16px}.git:hover{border-color:var(--green)}
 .hero{display:grid;grid-template-columns:42fr 55fr;gap:3%;align-items:center;padding:clamp(66px,6.6vw,104px) 0 clamp(80px,7vw,114px)}

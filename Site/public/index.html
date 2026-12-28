@@ -1,16 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta property="og:title" content="Kadr — снимки экрана и запись видео">
-<meta property="og:description" content="Сделайте скриншот, добавьте разметку или запишите объяснение с камерой и голосом. Для Mac и Windows.">
+<meta property="og:title" content="Kadr — Screenshots and screen recording">
+<meta property="og:description" content="Annotate a screenshot or record a walkthrough with your camera and microphone. For Mac and Windows.">
 <meta property="og:url" content="https://kadr.creatyvin.com/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kadr — скриншоты и запись экрана для macOS и Windows</title>
-<meta name="description" content="Бесплатное приложение с открытым кодом. Снимки экрана, стрелки и разметка, видео с камерой и микрофоном, загрузка записей Kadr и Zoom на YouTube.">
+<title>Kadr — Screenshots and screen recording for macOS and Windows</title>
+<meta name="description" content="Take screenshots, add arrows and record your screen with Kadr, a free, open-source app for Mac and Windows. Upload Kadr and Zoom recordings to YouTube if you choose.">
 <link rel="canonical" href="https://kadr.creatyvin.com/">
+<link rel="alternate" hreflang="en" href="https://kadr.creatyvin.com/">
+<link rel="alternate" hreflang="ru" href="https://kadr.creatyvin.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://kadr.creatyvin.com/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="kadr.css">
 <script src="demo.js" defer></script>
@@ -24,63 +29,73 @@
 <symbol id="send" viewBox="0 0 24 24"><path d="M6 18a5.1 5.1 0 0 1-.7-10 7.1 7.1 0 0 1 13.5 1A4.6 4.6 0 0 1 18 18m-6 3V10m-4 4 4-4 4 4"/></symbol>
 </defs></svg>
 <header class="wrap"><a class="brand" href="./"><img src="icon.svg" width="39" height="39" alt="">Kadr</a>
-<nav aria-label="Разделы сайта"><a href="#features">Возможности</a><a href="#start">Установка</a><a href="#faq">Вопросы</a></nav>
-<a class="git" href="https://github.com/creatyvin/Kadr"><svg><use href="#github"/></svg>GitHub<svg class="tiny"><use href="#arrow"/></svg></a>
+<nav aria-label="Main navigation"><a href="#features">Features</a><a href="#start">Installation</a><a href="#faq">FAQ</a></nav>
+<div class="header-actions">
+<div class="languages" role="group" aria-label="Language">
+<a href="./" lang="en" hreflang="en" aria-label="English" title="English" aria-current="page">EN</a>
+<a href="ru/" lang="ru" hreflang="ru" aria-label="Русский" title="Русский">RU</a>
+</div>
+<a class="git" aria-label="GitHub" href="https://github.com/creatyvin/Kadr"><svg><use href="#github"/></svg><span>GitHub</span><svg class="tiny"><use href="#arrow"/></svg></a>
+</div>
 </header>
 <main>
 <section class="hero wrap" id="download">
 <div class="intro">
-<a class="release" href="https://github.com/creatyvin/Kadr/releases/tag/v0.13.0"><i></i>Kadr 0.13.0 <span>·</span> Что нового <svg class="tiny"><use href="#arrow"/></svg></a>
-<h1>Покажите, <br>что <em>на экране<svg viewBox="0 0 330 20" fill="none" preserveAspectRatio="none"><path d="M4 17 Q143 -4 324 11" stroke="#52d9b8" stroke-linecap="round" stroke-width="7"/></svg></em></h1>
-<p>Выделите фрагмент, добавьте стрелку или запишите видео с голосом и камерой. Всё сохраняется на вашем компьютере.</p>
+<a class="release" href="https://github.com/creatyvin/Kadr/releases/tag/v0.13.0"><i></i>Kadr 0.13.0 <span>·</span> What’s new <svg class="tiny"><use href="#arrow"/></svg></a>
+<h1>Show what’s<br> <em>on your screen<svg viewBox="0 0 330 20" fill="none" preserveAspectRatio="none"><path d="M4 17 Q143 -4 324 11" stroke="#52d9b8" stroke-linecap="round" stroke-width="7"/></svg></em></h1>
+<p>Capture part of your screen, add an arrow or record a walkthrough with your camera and microphone. Kadr saves everything on your computer.</p>
 <div class="downloads">
-<a class="download primary" id="mac" href="https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-macOS-Universal.dmg"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17 1c.1 1.3-.46 2.7-1.3 3.65-.9 1.04-2.2 1.79-3.62 1.69-.12-1.33.51-2.72 1.39-3.65C14.36 1.76 15.8 1.08 17 1ZM20.86 17.27c-.48 1.24-.72 1.78-1.36 2.89-1.01 1.61-2.43 3.61-4.17 3.61-1.48.02-1.87-.98-3.89-.96-2.01.01-2.45.99-3.91.98-1.74-.02-3.09-1.82-4.1-3.45C.64 15.8.34 10.49 3.06 7.83 4.56 6.35 6.24 6 7.75 6c1.7 0 2.81 1 4.11 1 1.26 0 2.02-1.02 4.07-1.02 1.6 0 3.38.71 4.59 2.23-4.12 2.34-3.4 7.76.34 9.06Z"/></svg>Скачать для Mac</a>
-<a class="download" id="win" href="https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-Windows-x64-Setup.exe"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M2 4.9 10.4 3.7V11H2Zm10-1.4 10-1.43V11H12ZM2 12.5h8.4v7.8L2 19.1Zm10 0h10v9.43L12 20.5Z"/></svg>Для Windows</a>
+<a class="download primary" id="mac" href="https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-macOS-Universal.dmg"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17 1c.1 1.3-.46 2.7-1.3 3.65-.9 1.04-2.2 1.79-3.62 1.69-.12-1.33.51-2.72 1.39-3.65C14.36 1.76 15.8 1.08 17 1ZM20.86 17.27c-.48 1.24-.72 1.78-1.36 2.89-1.01 1.61-2.43 3.61-4.17 3.61-1.48.02-1.87-.98-3.89-.96-2.01.01-2.45.99-3.91.98-1.74-.02-3.09-1.82-4.1-3.45C.64 15.8.34 10.49 3.06 7.83 4.56 6.35 6.24 6 7.75 6c1.7 0 2.81 1 4.11 1 1.26 0 2.02-1.02 4.07-1.02 1.6 0 3.38.71 4.59 2.23-4.12 2.34-3.4 7.76.34 9.06Z"/></svg>Download for Mac</a>
+<a class="download" id="win" href="https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-Windows-x64-Setup.exe"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M2 4.9 10.4 3.7V11H2Zm10-1.4 10-1.43V11H12ZM2 12.5h8.4v7.8L2 19.1Zm10 0h10v9.43L12 20.5Z"/></svg>For Windows</a>
 </div>
-<small>Бесплатно <span>·</span> Открытый код <span>·</span> Без регистрации</small>
+<small>Free <span>·</span> Open source <span>·</span> No account required</small>
 </div>
 <div class="showcase">
 <div class="scene">
-<canvas id="picture" width="1440" height="1056" aria-label="Демонстрация редактора на рисунке горного озера. Рамку можно перемещать."></canvas>
-<div class="tools" role="group" aria-label="Разметка примера">
-<button data-tool="move" aria-label="Переместить рамку" aria-pressed="true" title="Переместить рамку"><svg viewBox="0 0 24 24"><path d="m5 3 15 9-7 1 4 7-3 1.5-4-7L5 20Z"/></svg></button>
-<button data-tool="arrow" aria-label="Стрелка" title="Стрелка"><svg><use href="#arrow"/></svg></button>
-<button data-tool="box" aria-label="Рамка" title="Рамка"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
-<button data-tool="pen" aria-label="Карандаш" title="Карандаш"><svg viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-7 2Z M14 5l5 5"/></svg></button>
-<button id="color" aria-label="Сменить цвет" title="Сменить цвет"><i></i></button><b></b>
-<button id="undo" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-2M9 4l-6 6 6 6"/></svg></button>
-<button id="reset" aria-label="Сбросить" title="Сбросить"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><b></b>
-<button id="save" aria-label="Сохранить фрагмент" title="Сохранить PNG"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
-<button id="copy" aria-label="Копировать фрагмент" title="Копировать PNG"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg></button>
+<canvas id="picture" width="1440" height="1056" aria-label="Interactive screenshot editor with a mountain lake illustration. Drag the selection to move it."></canvas>
+<div class="tools" role="group" aria-label="Annotation tools">
+<button data-tool="move" aria-label="Move selection" aria-pressed="true" title="Move selection"><svg viewBox="0 0 24 24"><path d="m5 3 15 9-7 1 4 7-3 1.5-4-7L5 20Z"/></svg></button>
+<button data-tool="arrow" aria-label="Arrow" title="Arrow"><svg><use href="#arrow"/></svg></button>
+<button data-tool="box" aria-label="Rectangle" title="Rectangle"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
+<button data-tool="pen" aria-label="Pencil" title="Pencil"><svg viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-7 2Z M14 5l5 5"/></svg></button>
+<button id="color" aria-label="Change color" title="Change color"><i></i></button><b></b>
+<button id="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-2M9 4l-6 6 6 6"/></svg></button>
+<button id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><b></b>
+<button id="save" aria-label="Save selection" title="Save PNG"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
+<button id="copy" aria-label="Copy selection" title="Copy PNG"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg></button>
 </div>
 </div>
-<p class="demoNote" id="hint" role="status">Попробуйте здесь — перетащите рамку или нарисуйте стрелку</p>
+<p class="demoNote" id="hint" role="status"
+   data-draw="Drag on the image to add a mark."
+   data-saved="Selection saved as a PNG."
+   data-copied="Copied to the clipboard."
+   data-blocked="Your browser blocked copying. Use the down arrow to save a PNG.">Try it here. Drag the selection or draw an arrow.</p>
 </div>
 </section>
 <section class="features wrap" id="features">
-<article><svg><use href="#screen"/></svg><h2>Снимки с разметкой</h2><p>Обведите нужную область, укажите на деталь и вставьте снимок в переписку.</p></article>
-<article><svg><use href="#mic"/></svg><h2>Экран и камера</h2><p>Покажите, как что-то сделать. Включите микрофон, добавьте себя в кадр или поставьте запись на паузу.</p></article>
-<article><svg><use href="#send"/></svg><h2>YouTube и Zoom</h2><p>Загрузите видео вручную или включите автозагрузку новых записей. Ссылка появится в буфере обмена.</p></article>
+<article><svg><use href="#screen"/></svg><h2>Annotate screenshots</h2><p>Draw a box around a detail, point to it with an arrow and paste the screenshot into a chat.</p></article>
+<article><svg><use href="#mic"/></svg><h2>Screen and camera</h2><p>Record your screen as you explain a task. Turn on your microphone, add your camera or pause at any time.</p></article>
+<article><svg><use href="#send"/></svg><h2>YouTube &amp; Zoom</h2><p>Upload a video to YouTube or turn on automatic uploads for new recordings. Kadr copies the link to your clipboard.</p></article>
 </section>
 <section class="install wrap" id="start">
-<div><h2>С чего начать</h2><p>Выберите свою систему, чтобы увидеть шаги установки и сочетания клавиш.</p>
+<div><h2>Get started</h2><p>Choose your system for installation steps and keyboard shortcuts.</p>
 <div class="switch"><button data-os="mac" aria-pressed="true">macOS</button><button data-os="win" aria-pressed="false">Windows</button></div>
 </div>
 <div>
-<div id="macInfo"><h3>macOS 14 и новее · Apple Silicon и Intel</h3><p>Откройте DMG, перетащите Kadr в «Программы» и запустите оттуда. Значок появится в строке меню. Предоставьте доступ к записи экрана при первом снимке.</p></div>
-<div id="winInfo" hidden><h3>Windows 10 и 11 · x64 · Предварительная версия</h3><p>Откройте EXE, пройдите установку и найдите Kadr на рабочем столе или в меню «Пуск». После закрытия окна приложение останется рядом с часами.</p></div>
-<div class="key">Снимок экрана <kbd>⇧ ⌘ 9</kbd></div><div class="key">Панель записи <kbd>⇧ ⌘ 7</kbd></div><div class="key">Камера <kbd>⇧ ⌘ 8</kbd></div>
-<small>Сборки для тестирования. Нет подписи издателя Windows, подписи Developer ID и заверения Apple. Система может заблокировать запуск.</small>
+<div id="macInfo"><h3>macOS 14 or later · Apple silicon and Intel</h3><p>Open the DMG, drag Kadr to Applications and launch it from there. Look for the Kadr icon in the menu bar. Allow screen recording when you take your first screenshot.</p></div>
+<div id="winInfo" hidden><h3>Windows 10 and 11 · x64 · Preview</h3><p>Run the EXE installer, then open Kadr from your desktop or the Start menu. When you close the window, Kadr stays in the system tray. The Windows preview has a Russian interface.</p></div>
+<div class="key">Screenshot <kbd>⇧ ⌘ 9</kbd></div><div class="key">Recording panel <kbd>⇧ ⌘ 7</kbd></div><div class="key">Camera <kbd>⇧ ⌘ 8</kbd></div>
+<small>These builds are for testing. The Mac app has no Developer ID signature or Apple notarization. The Windows installer has no publisher signature. Your system may block the app.</small>
 </div>
 </section>
-<section class="faq wrap" id="faq"><div><h2>Вопросы</h2><a href="https://github.com/creatyvin/Kadr/issues">Сообщить об ошибке ↗</a></div>
+<section class="faq wrap" id="faq"><div><h2>FAQ</h2><a href="https://github.com/creatyvin/Kadr/issues">Report a bug ↗</a></div>
 <div>
-<details><summary>Где хранятся мои файлы?</summary><p>На вашем компьютере. В настройках выбираются папки для снимков и видео. В демо выше редактор работает с иллюстрацией в браузере. Он не видит ваш экран.</p></details>
-<details><summary>Как подключить YouTube?</summary><p>Для локальной съёмки вход не нужен. Для загрузок публичная версия использует ваш клиент Google Cloud типа Desktop app с включённым YouTube Data API v3. Выберите его JSON в «YouTube и Zoom», войдите в браузере и подтвердите канал. <a href="https://github.com/creatyvin/Kadr/blob/main/Docs/YouTube.ru.md">Пошаговая инструкция ↗</a></p></details>
-<details><summary>Что произойдёт с записями Zoom?</summary><p>Автозагрузка изначально выключена. Если включить её и выбрать папку, Kadr будет отправлять новые готовые MP4 на выбранный канал. По умолчанию видео закрыто. Получите согласие участников перед записью и отправкой.</p></details>
-<details><summary>Как обновлять Kadr?</summary><p>Для перехода с 0.12.0 скачайте новую версию один раз. С версии 0.13.0 публичные сборки проверяют GitHub раз в сутки. Если доступно обновление, Kadr проверит подпись и установит его при выходе, когда нет незавершённых задач. В настройках можно отключить автоматику или проверить обновления вручную.</p></details>
+<details><summary>Where are my files saved?</summary><p>On your computer. Choose separate folders for screenshots and videos in Settings. The demo above uses an illustration in your browser and has no access to your screen.</p></details>
+<details><summary>How do I connect YouTube?</summary><p>You can capture your screen without signing in. To upload, open YouTube &amp; Zoom, sign in with Google in your browser and confirm the channel. Version 0.13.0 requires a JSON file for your own Google Cloud Desktop app client with YouTube Data API v3 enabled. <a href="https://github.com/creatyvin/Kadr#optional-youtube-uploads">Channel setup guide ↗</a></p></details>
+<details><summary>What happens to my Zoom recordings?</summary><p>Automatic uploads are off by default. If you turn them on and choose a folder, Kadr uploads new MP4 files to your selected channel once Zoom finishes saving them. Videos are private by default. Get participants’ consent before recording and uploading.</p></details>
+<details><summary>How do I update Kadr?</summary><p>If you use 0.12.0, download the latest version once. Starting with 0.13.0, public builds check GitHub daily. Kadr verifies the update’s signature and installs it when you quit, once all tasks are complete. You can turn off automatic updates or check manually in Settings.</p></details>
 </div></section>
 </main>
-<footer class="wrap"><a class="brand" href="./"><img src="icon.svg" width="31" height="31" alt="">Kadr</a><a href="privacy/">Конфиденциальность</a><a href="mailto:creatyvin@gmail.com">Поддержка</a><a href="https://github.com/creatyvin/Kadr/releases">Все версии ↗</a>
-<p>Kadr использует YouTube API Services при подключении канала. <a href="https://www.youtube.com/t/terms">Условия YouTube</a> · <a href="https://policies.google.com/privacy?hl=ru">Политика Google</a></p></footer>
+<footer class="wrap"><a class="brand" href="./"><img src="icon.svg" width="31" height="31" alt="">Kadr</a><a href="privacy/">Privacy Policy</a><a href="mailto:creatyvin@gmail.com">Support</a><a href="https://github.com/creatyvin/Kadr/releases">All releases ↗</a>
+<p>Kadr uses YouTube API Services when you connect a channel. <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> · <a href="https://policies.google.com/privacy?hl=en">Google Privacy Policy</a></p></footer>
 </body></html>

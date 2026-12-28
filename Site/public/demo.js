@@ -133,7 +133,7 @@ function alpine(c){
 alpine(landscape.getContext('2d'))
 const palette=['#ff533f','#64ffba','#ffe251','#fff','#103147']
 let color=0,mode='move',crop,marks,drag
-const prompt=$('hint').textContent
+const hint=$('hint'), moveHint=hint.textContent
 const clip=(v,l,h)=>Math.max(l,Math.min(h,v))
 function reset(){
   marks=[{tool:'arrow',pts:[[604,696],[864,623]],color:palette[0]}]
@@ -177,7 +177,7 @@ function choose(next){
   mode=next
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===mode)))
   surface.style.cursor=mode==='move'?'grab':'crosshair'
-  $('hint').textContent=mode==='move'?prompt:'Проведите по картинке, чтобы добавить разметку'
+  hint.textContent=mode==='move'?moveHint:hint.dataset.draw
 }
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>choose(b.dataset.tool))
 function point(e){
@@ -234,13 +234,13 @@ $('save').onclick=async()=>{
   const link=document.createElement('a')
   link.download='Kadr.png';link.href=URL.createObjectURL(await png());link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-  $('hint').textContent='Фрагмент сохранён в PNG'
+  hint.textContent=hint.dataset.saved
 }
 $('copy').onclick=async()=>{
   try{
     await navigator.clipboard.write([new ClipboardItem({'image/png':png()})])
-    $('hint').textContent='Скопировано в буфер обмена'
-  }catch{$('hint').textContent='Браузер не разрешил копирование. Сохраните PNG кнопкой со стрелкой вниз.'}
+    hint.textContent=hint.dataset.copied
+  }catch{hint.textContent=hint.dataset.blocked}
 }
 reset()
 
