@@ -45,6 +45,7 @@ final class MovieSession: ObservableObject {
     var uploads: UploadCenter?
     private(set) var filename = ""
     private var capture: MovieCapture?
+    private(set) lazy var markup = MovieMarkup(store: store) { [weak self] in self?.capture?.updateMarkup($0) }
     private var temporary: URL?
     private(set) var reviewPlayer: AVPlayer?
     private var startTask: Task<Void, Never>?

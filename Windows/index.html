@@ -17,6 +17,8 @@
 <div id="stage"><div id="intro"><img src="logo.png" alt="" width="90"><strong>Готово к записи</strong><span>Выберите режим и нажмите «Начать запись».</span></div>
 <video id="preview" muted autoplay playsinline hidden></video></div>
 <div id="recordBar" class="line"><span id="clock">00:00</span><button id="photo">Сделать фото</button>
+<button id="clicks" hidden title="Подсвечивать клики" aria-label="Подсвечивать клики" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M9 9l4 13 2-6 6-2z"/></svg></button>
+<button id="draw" hidden title="Рисовать на экране" aria-label="Рисовать на экране" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4"/></svg></button>
 <button id="start" class="primary">● Начать запись</button><button id="pause" hidden>Пауза</button><button class="stop" id="stop" hidden>■ Стоп</button></div>
 <p id="destination"></p>
 </div>
@@ -28,7 +30,7 @@
 <div class="card" id="login" hidden>
 <div id="before">
 <strong>Подключить канал</strong>
-<p id="ownClient" hidden>В версии с GitHub после нажатия «Войти через Google» выберите свой файл JSON для приложения Desktop app из Google Cloud с включённым YouTube Data API v3. Затем откроется браузер. Для локальной записи вход не нужен.</p>
+<p id="ownClient" hidden>В этой сборке после нажатия «Войти через Google» выберите свой файл JSON для приложения Desktop app из Google Cloud с включённым YouTube Data API v3. Затем откроется браузер. Для локальной записи вход не нужен.</p>
 <p>Выберите почту в браузере и подтвердите канал здесь. Kadr запрашивает данные канала и разрешение загружать видео через YouTube API. Доступ хранится на этом компьютере в профиле Windows. При отключении канала можно отозвать доступ и в Google.</p>
 <input id="target" placeholder="@псевдоним или ID канала (необязательно)">
 <div class="line"><button class="link" data-link="privacy">Политика Kadr</button><button class="link" data-link="terms">Условия YouTube</button><button class="link" data-link="google">Политика Google</button><button class="link" data-link="revoke">Отозвать доступ</button></div>
@@ -65,5 +67,5 @@
 </div>
 <p id="version"></p></section>
 </main><div id="toast" role="status" hidden></div>
-<script src="app.js"></script><script src="recorder.js"></script>
+<script src="ink.js"></script><script src="app.js"></script><script src="recorder.js"></script>
 </body></html>

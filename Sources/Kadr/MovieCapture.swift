@@ -11,6 +11,7 @@ final class MovieCapture: NSObject, @unchecked Sendable, SCStreamOutput, SCStrea
     private let lock = NSLock()
     private var camera: CGImage?
     private var desktop: CIImage?
+    private var markup: MovieInkFrame?
     private var circle: CGRect
     private var screenFrame: CGRect?
     @MainActor private var router: DisplayRouter?
@@ -37,6 +38,7 @@ final class MovieCapture: NSObject, @unchecked Sendable, SCStreamOutput, SCStrea
         self.failure = failure
     }
 
+    func updateMarkup(_ frame: MovieInkFrame?) { lock.withLock { markup = frame } }
     func updateCamera(_ frame: CGImage?) { lock.withLock { camera = frame } }
     @MainActor func moveCircle(_ frame: CGRect, on id: CGDirectDisplayID, display: CGRect) {
         router?.move(to: id, display: display, circle: frame)
@@ -163,9 +165,9 @@ final class MovieCapture: NSObject, @unchecked Sendable, SCStreamOutput, SCStrea
     private func tick(_ began: TimeInterval) {
         guard let writer, !reportedError, !writer.hasFrames || writer.clock.running else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        let frame = lock.withLock { (camera, desktop, circle, screenFrame) }
+        let frame = lock.withLock { (camera, desktop, circle, screenFrame, markup) }
         do {
-            try writer.append(camera: frame.0, desktop: frame.1, circle: frame.2, screen: frame.3, now: now)
+            try writer.append(camera: frame.0, desktop: frame.1, circle: frame.2, screen: frame.3, markup: frame.4, now: now)
             if !writer.hasFrames {
                 if now - began > 5 {
                     report(tr("No screen frames received.", "Не удалось получить изображение экрана."))

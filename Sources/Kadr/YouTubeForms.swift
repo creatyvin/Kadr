@@ -155,7 +155,7 @@ struct GoogleConnection: View {
             Text(tr("Disconnect in Kadr to remove saved access and channel history locally. Revoke access at Google. Uploaded videos stay on YouTube. Using this integration means you agree to YouTube’s terms.",
                     "Отключение в Kadr удалит локальный доступ и историю канала. Отозвать разрешение можно в Google. Загруженные видео останутся на YouTube. Используя интеграцию, вы принимаете условия YouTube."))
             HStack(spacing: 12) {
-                Link(tr("Kadr privacy", "Политика Kadr"), destination: URL(string: "https://creatyvin.github.io/kadr/privacy/")!)
+                Link(tr("Kadr privacy", "Политика Kadr"), destination: URL(string: "https://kadr.creatyvin.com/privacy/")!)
                 Link(tr("YouTube terms", "Условия YouTube"), destination: URL(string: "https://www.youtube.com/t/terms")!)
                 Link(tr("Google privacy", "Политика Google"), destination: URL(string: "https://policies.google.com/privacy")!)
                 Link(tr("Revoke access", "Отозвать доступ"), destination: URL(string: "https://myaccount.google.com/connections")!)

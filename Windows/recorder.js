@@ -1,12 +1,31 @@
 'use strict'
 let recorder=null, sources=[], frameTimer, counter, elapsed, since, output=Promise.resolve(),failure='',started=false
 const preview=$('preview')
+let annotation
+function drawingState(state){
+  $('clicks').hidden=$('draw').hidden=!state
+  if(!state){annotation=null;return}
+  if(!annotation)annotation=new KadrInk.Scene(state.width,state.height)
+  $('draw').title='Рисовать на экране'+(model?.videoKey?' · '+model.videoKey:'')
+  $('draw').disabled=state.paused
+  $('clicks').disabled=!state.available
+  $('clicks').setAttribute('aria-pressed',String(state.clicks))
+  $('draw').setAttribute('aria-pressed',String(state.drawing))
+}
+window.kadr.on('drawing',drawingState)
+window.kadr.on('ink',command=>annotation?.apply(command))
+$('clicks').onclick=()=>call('clicks')
+$('draw').onclick=()=>call('draw')
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&$('draw').getAttribute('aria-pressed')==='true'&&annotation)call('endDrawing')
+})
 function camera(audio=false){return navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080}},audio})}
 function controls(busy){
   for(const id of ['start','photo','mode','monitor','mic'])$(id).disabled=busy
   document.querySelectorAll('nav button').forEach(b=>b.disabled=busy)
 }
 function release(){
+  drawingState(null)
   sources.forEach(s=>s.getTracks().forEach(t=>t.stop()))
   sources=[]
   clearInterval(frameTimer)
@@ -76,6 +95,7 @@ async function startMovie(){
     function draw(){
       if(recorder?.state==='paused')return
       ctx.drawImage(base,0,0,w,h)
+      if(desktop)annotation?.draw(ctx,w,h)
       if(!inset)return
       const r=Math.min(w,h)*.115,d=Math.min(inset.videoWidth,inset.videoHeight)
       ctx.save()
@@ -114,7 +134,7 @@ async function startMovie(){
     for(const s of sources)for(const track of s.getTracks())track.onended=()=>{
       if(recorder && recorder.state!=='inactive'){failure='Источник был отключён.';stopMovie()}
     }
-    await call('start',mimeType.startsWith('video/mp4')?'mp4':'webm')
+    await call('start',mimeType.startsWith('video/mp4')?'mp4':'webm',!!desktop)
     started=true
     $('recent').hidden=true
     document.body.classList.add('compact')
@@ -135,12 +155,13 @@ function stopMovie(){
   $('pause').disabled=$('stop').disabled=true
   if(recorder.state==='recording')elapsed+=Date.now()-since
   recorder.stop()
+  call('stopDrawing')
 }
 $('pause').onclick=()=>{
   if(recorder?.state==='recording'){
-    elapsed+=Date.now()-since;recorder.pause();$('pause').textContent='Продолжить'
+    elapsed+=Date.now()-since;recorder.pause();call('pauseDrawing',true);$('pause').textContent='Продолжить'
   }else if(recorder?.state==='paused'){
-    since=Date.now();recorder.resume();$('pause').textContent='Пауза'
+    since=Date.now();recorder.resume();call('pauseDrawing',false);$('pause').textContent='Пауза'
   }
 }
 $('start').onclick=startMovie

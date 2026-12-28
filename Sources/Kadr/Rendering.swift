@@ -1,7 +1,18 @@
 import AppKit
 import UniformTypeIdentifiers
 
-enum Tool { case select, arrow, rectangle, freehand }
+enum Tool {
+    case select, arrow, rectangle, freehand
+
+    static func held(for code: UInt16) -> Tool? {
+        switch code {
+        case 0: return .rectangle
+        case 6: return .arrow
+        case 12: return .freehand
+        default: return nil
+        }
+    }
+}
 
 struct Mark {
     let tool: Tool

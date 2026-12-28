@@ -151,7 +151,20 @@ extension Checks {
             withExtendedLifetime(editor) {}
         }
         takeStill(.recording)
+        movie.markup.move(to: screen)
+        movie.markup.recording = true
         try shot(BubbleView(camera: model, movie: movie, cancel: {}), name: "movie-bubble")
+        movie.markup.toggleDrawing()
+        check(movie.markup.drawing, "repeat recording shortcut starts drawing")
+        let drawPanel = NSApp.windows.first { $0.contentView is MovieInkView }
+        check(drawPanel?.ignoresMouseEvents == false && drawPanel?.firstResponder is MovieInkView,
+              "only the drawing panel accepts pointer strokes and keys")
+        movie.markup.recording = false
+        check(drawPanel?.ignoresMouseEvents == true, "paused annotation panel passes through mouse input")
+        check(!movie.markup.drawing, "pausing releases the pointer")
+        movie.markup.toggleDrawing()
+        check(!movie.markup.drawing, "cannot capture the pointer while paused")
+        movie.markup.stop()
         movie.togglePause()
         let beforePause = samples
         check(movie.phase == .paused && beforePause >= 1, "sample when recording starts")
@@ -303,6 +316,34 @@ extension Checks {
         check(pixel.blueComponent > 0.9 && pixel.redComponent < 0.1, "disabling the camera removes the circle from the output")
         check(MovieLayout(source: source).compose(camera: nil, desktop: nil, circle: .zero) == nil,
               "camera-only video requires a real frame")
+        check(Tool.held(for: 6) == .arrow && Tool.held(for: 0) == .rectangle && Tool.held(for: 12) == .freehand,
+              "video and screenshot tools have the same physical keys")
+        let click = MovieInkFrame.Click(point: CGPoint(x: 820, y: 440), start: 10)
+        check(click.layer(at: 10.1) != nil && click.layer(at: 10.5) == nil, "click ring disappears")
+        var painted: MovieInkFrame?
+        let ink = MovieInkView(display: display, visible: display) { painted = $0 }
+        ink.editing = true
+        func strokeEvent(_ type: NSEvent.EventType, _ x: Int) -> NSEvent {
+            NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: 520), modifierFlags: [],
+                               timestamp: 0, windowNumber: 0, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)!
+        }
+        ink.mouseDown(with: strokeEvent(.leftMouseDown, 400))
+        ink.mouseDragged(with: strokeEvent(.leftMouseDragged, 600))
+        ink.mouseUp(with: strokeEvent(.leftMouseUp, 800))
+        ink.editing = false
+        check(painted?.layers.count == 1, "returning to pointer preserves the annotation")
+        ink.click(at: click.point)
+        check(painted?.layers.count == 2, "click tile added above the stroke")
+        ink.clearClicks()
+        check(painted?.layers.count == 1, "stopping click highlights preserves drawings")
+        ink.shutdown()
+        var overlay = painted!
+        overlay.layers.append(click.layer(at: 10.1)!)
+        let wrongDisplay = layout.compose(camera: nil, desktop: blue, circle: .zero,
+                                          screen: display.offsetBy(dx: 1280, dy: 0), markup: overlay)!
+        let plainOther = CIContext().createCGImage(wrongDisplay, from: layout.bounds)!
+        check(NSBitmapImageRep(cgImage: plainOther).colorAt(x: 300, y: 100)!.blueComponent > 0.9,
+              "never move drawings to another monitor")
         let path = dir.appendingPathComponent("screen.mp4")
         let writer = try MovieWriter(url: path, layout: layout, microphone: true)
         try writer.append(camera: camera, desktop: nil, circle: circle, now: 0)
@@ -316,7 +357,8 @@ extension Checks {
             }
             let t = Double(i) / 10 + (i >= 16 ? 4 : 0)
             let position = i < 16 ? circle : circle.offsetBy(dx: 800, dy: 0)
-            try writer.append(camera: (9...13).contains(i) ? nil : camera, desktop: blue, circle: position, now: t)
+            try writer.append(camera: (9...13).contains(i) ? nil : camera, desktop: blue, circle: position,
+                              markup: i < 16 ? overlay : nil, now: t)
             let tone = try pcm(at: t)
             try writer.appendAudio(tone, now: t + 0.1)
             try await Task.sleep(for: .milliseconds(14))
@@ -370,6 +412,12 @@ extension Checks {
             let bitmap = NSBitmapImageRep(cgImage: frame)
             check(frame.width == 640 && frame.height == 360, "MP4 dimensions")
             func pixel(_ x: Int, _ y: Int) -> NSColor { bitmap.colorAt(x: x, y: y)!.usingColorSpace(.sRGB)! }
+            try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: ".build/markup-encoded-\(i).png"))
+            let stroke = (98...102).map { pixel(300, $0).redComponent }.max()!
+            let ring = (415...425).map { pixel($0, 140).greenComponent }.max()!
+            check(i == 0 ? stroke > 0.35 && ring > 0.4 :
+                  abs(stroke - pixel(300, 70).redComponent) < 0.06 && abs(ring - pixel(420, 70).greenComponent) < 0.06,
+                  "drawings and click rings are in the encoded MP4, then clear (\(i) red \(stroke) green \(ring))")
             check(pixel(90 + i * 400, 270).redComponent > 0.8, "movable round camera in output")
             check(pixel(43 + i * 400, 224).blueComponent > 0.8, "round crop leaves corners unchanged")
             check(pixel(490 - i * 400, 270).blueComponent > 0.8, "no duplicate overlay or frozen screen")

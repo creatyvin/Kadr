@@ -16,7 +16,7 @@ seven="${SEVEN_ZIP:-$tools/tools/7zz}"
 python="${PYTHON:-$tools/tools/venv/bin/python}"
 "$seven" x "$exe" -o"$check" -y
 "$python" - "$exe" "$folder" "$check" <<'PY'
-import sys, pathlib, hashlib, pefile
+import sys, pathlib, hashlib, pefile, os
 setup, folder, tree = map(pathlib.Path,sys.argv[1:])
 def digest(f):
     h = hashlib.sha256()
@@ -32,9 +32,18 @@ assert found == expected | {uninstaller}, (found-expected,expected-found)
 for path in expected:
     assert digest(folder/path) == digest(tree/path), path
 print('Identical files:',len(expected))
+addon = tree/'resources/koffi.node'
+pe = pefile.PE(str(addon),fast_load=True)
+assert pe.FILE_HEADER.Machine == 0x8664 and pe.FILE_HEADER.Characteristics & 0x2000
+assert b'MIT License' in (tree/'resources/LICENSE-koffi.txt').read_bytes()
+pe.close()
 for p,arch in [(setup,0x14c),(tree/'Kadr.exe',0x8664),(tree/uninstaller,0x14c)]:
     exe = pefile.PE(str(p),fast_load=True)
     assert exe.FILE_HEADER.Machine == arch
+    signed = exe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size > 0
+    if os.environ.get('KADR_WINDOWS_SIGNER'):
+        assert signed, 'Missing certificate for ' + str(p)
+    print(p.name, 'certificate present' if signed else 'unsigned')
     assert exe.OPTIONAL_HEADER.Subsystem == 2
     assert exe.OPTIONAL_HEADER.AddressOfEntryPoint
     exe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])

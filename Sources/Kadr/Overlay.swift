@@ -381,15 +381,6 @@ final class Overlay: NSView {
         refresh()
     }
 
-    private func heldTool(for code: UInt16) -> Tool? {
-        switch code {
-        case 0: return .rectangle
-        case 6: return .arrow
-        case 12: return .freehand
-        default: return nil
-        }
-    }
-
     private func beginHeldTool(_ chosen: Tool) {
         guard let selection, !heldTools.contains(chosen) else { return }
         heldTools.append(chosen)
@@ -404,7 +395,7 @@ final class Overlay: NSView {
     }
 
     override func keyUp(with event: NSEvent) {
-        guard let released = heldTool(for: event.keyCode), heldTools.contains(released) else {
+        guard let released = Tool.held(for: event.keyCode), heldTools.contains(released) else {
             super.keyUp(with: event)
             return
         }
@@ -459,7 +450,7 @@ final class Overlay: NSView {
               event.modifierFlags.intersection([.option, .control, .function]).isEmpty else { return }
         if event.keyCode == 49, !event.modifierFlags.contains(.shift), heldTools.isEmpty {
             send(.copy)
-        } else if let chosen = heldTool(for: event.keyCode) {
+        } else if let chosen = Tool.held(for: event.keyCode) {
             beginHeldTool(chosen)
         }
     }

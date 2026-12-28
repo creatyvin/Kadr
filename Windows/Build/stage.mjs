@@ -2,12 +2,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import {createPackage, listPackage,extractFile} from '@electron/asar'
+import {configurePublic} from '../../Scripts/public-client.mjs'
 
 const isPublic=process.env.KADR_PUBLIC==='1'
 const root=isPublic?'.build/share/public':'.build/share'
 const res=path.join(root,'payload')
 fs.mkdirSync(res,{recursive:true})
-const files=['app.css','app.js','editor.html','editor.js','index.html','main.cjs','package.json','preload.cjs','recorder.js','youtube.cjs','zoom.cjs','updates.cjs']
+const files=['app.css','app.js','ink.js','markup.html','markup.js','markup.cjs','editor.html','editor.js','index.html','main.cjs','package.json','preload.cjs','recorder.js','youtube.cjs','zoom.cjs','updates.cjs']
 for(const f of files)fs.copyFileSync('Windows/'+f,path.join(res,f))
 for(const f of ['GoogleMark.png','Kadr-test.mp4'])fs.copyFileSync('Resources/'+f,path.join(res,f))
 if(!isPublic){
@@ -16,7 +17,7 @@ if(!isPublic){
   assert.ok(oauth.client_id.endsWith('.apps.googleusercontent.com') && oauth.client_secret)
   fs.writeFileSync(path.join(res,'GoogleDesktop.json'),JSON.stringify({installed:{client_id:oauth.client_id,client_secret:oauth.client_secret,project_id:oauth.project_id}}))
 }else {
-  assert.ok(!fs.existsSync(path.join(res,'GoogleDesktop.json')))
+  configurePublic(res)
   fs.copyFileSync('Resources/UpdateKey.txt',path.join(res,'UpdateKey.txt'))
 }
 fs.copyFileSync('LICENSE',path.join(res,'LICENSE'))
@@ -46,6 +47,7 @@ await createPackage(res,archive)
 const allowed=[...files,'Kadr.ico','logo.png','GoogleMark.png','Kadr-test.mp4','LICENSE']
 if(!isPublic)allowed.push('GoogleDesktop.json')
 if(isPublic)allowed.push('UpdateKey.txt')
+if(isPublic && process.env.KADR_PUBLIC_OAUTH)allowed.push('KadrPublicOAuth.json')
 assert.deepEqual(listPackage(archive).map(x=>x.slice(1)).sort(),allowed.sort())
-for(const f of allowed)assert.deepEqual(extractFile(archive,f),fs.readFileSync(path.join(res,f)))
+for(const f of allowed)assert.ok(extractFile(archive,f).equals(fs.readFileSync(path.join(res,f))),f)
 console.log('Verified application resources:',allowed.length)

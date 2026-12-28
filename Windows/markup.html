@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kadr · Рисование</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;user-select:none}canvas{display:block;width:100vw;height:100vh}
+body.active canvas{background:rgba(0,0,0,.005);cursor:crosshair}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:3px;background:#131821;padding:6px;border-radius:13px;border:1px solid #ffffff3d;box-shadow:0 3px 12px #0002}
+nav[hidden]{display:none}
+button{color:white;border:none;min-width:34px;height:34px;padding:0 8px;border-radius:7px;cursor:pointer;background:transparent;font:20px "Segoe UI Symbol",sans-serif}
+button:hover{background:#ffffff20}button.on{color:#51e6ce;background:#51e6ce26}button:disabled{opacity:.42}
+#color{min-width:19px;height:19px;margin:0 8px;border:1px solid #ffffff42;border-radius:50%}
+#done{font:600 14px "Segoe UI",sans-serif;color:#142139;background:#51e6ce}
+#clear{font:14px "Segoe UI",sans-serif}
+</style></head>
+<body><canvas id="canvas"></canvas>
+<nav hidden>
+<button data-tool="arrow" title="Стрелка · Z">↗</button>
+<button data-tool="box" title="Рамка · A">□</button>
+<button data-tool="pen" title="Карандаш · Q">✎</button>
+<button id="color" title="Цвет · Shift" aria-label="Цвет"></button>
+<button id="undo" title="Отменить · Ctrl+Z">↶</button>
+<button id="redo" title="Повторить · Ctrl+Shift+Z">↷</button>
+<button id="clear" title="Очистить рисунки · Delete">Очистить</button>
+<button id="done" title="Вернуться к указателю">Esc</button>
+</nav>
+<script src="ink.js"></script><script src="markup.js"></script>
+</body></html>

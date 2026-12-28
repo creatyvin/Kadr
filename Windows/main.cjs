@@ -8,11 +8,15 @@ const {randomUUID}=require('node:crypto')
 const {YouTube,login,matches,desktopClient}=require('./youtube.cjs')
 const {ZoomScan,statMovie,sameFile}=require('./zoom.cjs')
 const {Updater}=require('./updates.cjs')
+const {MovieMarkup}=require('./markup.cjs')
+let markup,capturedDisplay
 const here=f=>path.join(__dirname,f)
 const url=f=>pathToFileURL(here(f)).href
 const config=path.join(app.getPath('userData'),'kadr.json')
 const sample=app.isPackaged ? path.join(process.resourcesPath,'Kadr-test.mp4') : here('Kadr-test.mp4')
-const bundled=fs.existsSync(here('GoogleDesktop.json')) ? desktopClient(fs.readFileSync(here('GoogleDesktop.json'),'utf8')) : null
+const publicBuild=fs.existsSync(here('UpdateKey.txt'))
+const registration=here(publicBuild?'KadrPublicOAuth.json':'GoogleDesktop.json')
+const bundled=fs.existsSync(registration) ? desktopClient(fs.readFileSync(registration,'utf8'),publicBuild) : null
 const state={folders:{photo:path.join(app.getPath('pictures'),'Kadr'),movie:path.join(app.getPath('videos'),'Kadr'),zoom:''},
   kadr:{id:'',auto:false,since:0},zoom:{id:'',auto:false,since:0},channels:[],jobs:[],startup:false}
 let panel,tray,exiting=false,recording=false,selectedDisplay,streamFile,uploading,signing,pending,scanBusy=false
@@ -57,7 +61,7 @@ function focus(section) {
   if(section)send('section',section)
 }
 function onceWindow(opts) {
-  const win=new BrowserWindow({...opts,show:false,icon:here('Kadr.ico'),backgroundColor:'#F3F6FB',
+  const win=new BrowserWindow({...opts,show:false,icon:here('Kadr.ico'),backgroundColor:opts.transparent?'#00000000':'#F3F6FB',
     webPreferences:{preload:here('preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,
       backgroundThrottling:false,webSecurity:true,devTools:false}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -66,6 +70,7 @@ function onceWindow(opts) {
   return win
 }
 async function snap(photo) {
+  markup?.edit(false)
   const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
   let base
   if(photo)base=photo
@@ -100,7 +105,7 @@ function access(c) {
     const {client,refresh}=JSON.parse(data)
     return {api:new YouTube(client),refresh}
   }
-  if(!bundled)throw Error('Для этого канала нужен повторный вход с исходным клиентом Google.')
+  if(publicBuild || !bundled)throw Error('Для этого канала нужен повторный вход с исходным клиентом Google.')
   return {api:new YouTube(bundled),refresh:data}
 }
 async function authenticate(target) {
@@ -136,7 +141,7 @@ async function confirmChannel(id){
   if(!p || !matches(p,g.target))throw Error('Google вернул другой канал. Проверьте псевдоним.')
   const {channel}=await new YouTube(g.client).authorize(id,g.refresh)
   if(pending!==g || !matches(channel,g.target))throw Error('Подключение отменено или канал изменился.')
-  const grant=bundled ? g.refresh : JSON.stringify({client:g.client,refresh:g.refresh})
+  const grant=bundled && !publicBuild ? g.refresh : JSON.stringify({client:g.client,refresh:g.refresh})
   const secret=safeStorage.encryptString(grant).toString('base64')
   state.channels=[...state.channels.filter(c=>c.id!==id),{...channel,secret}]
   for(const k of ['kadr','zoom'])if(!state[k].id && !state[k].auto)state[k].id=id
@@ -205,8 +210,8 @@ async function scan(){
 function toggleCompact(value){
   if(value){
     panel.setContentProtection(true)
-    panel.setMinimumSize(360,96)
-    panel.setSize(400,136)
+    panel.setMinimumSize(456,96)
+    panel.setSize(476,136)
     panel.setAlwaysOnTop(true)
   }else{
     panel.setAlwaysOnTop(false)
@@ -216,15 +221,41 @@ function toggleCompact(value){
     panel.center()
   }
 }
-function beginMovie(ext){
+async function beginMovie(ext,desktop){
   if(recording || !['mp4','webm'].includes(ext))throw Error('Не удалось начать запись.')
   const dest=fileFor('movie',ext), tmp=dest+'.part'
   const fd=fs.openSync(tmp,'wx')
   streamFile={dest,tmp,fd}
   recording=true
   toggleCompact(true)
+  if(!desktop)return
+  try{
+    // Older Windows versions black out protected windows instead of excluding them.
+    if(process.platform==='win32'&&Number(require('node:os').release().split('.')[2])<19041)
+      throw Error('Требуется Windows 10 2004 или новее.')
+    const display=screen.getAllDisplays().find(d=>String(d.id)===capturedDisplay)
+    if(!display)throw Error('Дисплей недоступен.')
+    const win=onceWindow({...display.bounds,transparent:true,frame:false,resizable:false,skipTaskbar:true,
+      hasShadow:false,focusable:false,enableLargerThanScreen:true})
+    markup=new MovieMarkup({win,panel,display,clicks:state.clicks!==false,
+      cursor:()=>screen.getCursorScreenPoint(),blocked:()=>shots.size>0})
+    await markup.open(here('markup.html'))
+    if(!markup.buttons)alertUser('Подсветка кликов недоступна. Можно продолжить рисовать.')
+  }catch{
+    stopMarkup()
+    alertUser('Не удалось включить рисование и подсветку кликов.')
+  }
+}
+function stopMarkup(){
+  markup?.stop()
+  markup=null
+}
+function toggleDrawing(){
+  if(markup?.ready)markup.edit(!markup.drawing)
+  else focus('record')
 }
 async function finishMovie(discard=false,normal=false){
+  stopMarkup()
   if(!streamFile)return
   const {fd,tmp,dest}=streamFile
   streamFile=null;recording=false
@@ -257,7 +288,17 @@ const actions={
   screenshot:()=>snap(),
   photo:data=>{if(typeof data==='string' && data.startsWith('data:image/png;base64,'))return snap(data)},
   display:id=>{selectedDisplay=String(id)},
-  start:ext=>beginMovie(ext),
+  start:(ext,desktop)=>beginMovie(ext,desktop),
+  draw:toggleDrawing,
+  endDrawing:()=>markup?.edit(false),
+  clicks:()=>{
+    if(!markup?.ready||!markup.buttons)return
+    state.clicks=markup.clicks=!markup.clicks
+    markup.sync()
+    save()
+  },
+  pauseDrawing:value=>markup?.pause(!!value),
+  stopDrawing:stopMarkup,
   chunk:bytes=>{if(!streamFile || !(bytes instanceof Uint8Array))throw Error('Запись остановлена.')
     let i=0;while(i<bytes.length)i+=fs.writeSync(streamFile.fd,bytes,i,bytes.length-i)},
   finish:async (discard,normal)=>{latest=await finishMovie(discard,normal);return latest && path.basename(latest)},
@@ -290,7 +331,7 @@ const actions={
   },
   open:key=>{
     const links={switch:'https://www.youtube.com/channel_switcher',defaults:'https://www.youtube.com/account_advanced',
-      privacy:'https://creatyvin.github.io/kadr/privacy/',google:'https://policies.google.com/privacy',terms:'https://www.youtube.com/t/terms',
+      privacy:'https://kadr.creatyvin.com/privacy/',google:'https://policies.google.com/privacy',terms:'https://www.youtube.com/t/terms',
       revoke:'https://myaccount.google.com/connections',studio:'https://studio.youtube.com/'}
     if(Object.hasOwn(links,key))return shell.openExternal(links[key])
   },
@@ -322,6 +363,9 @@ async function ask(title,message){
 }
 ipcMain.handle('kadr',async (e,key,...args)=>{
   if(e.senderFrame !== e.sender.mainFrame)throw Error('Недоступно.')
+  if(e.sender===markup?.win?.webContents&&e.senderFrame.url===url('markup.html')){
+    return markup.command(key,args[0])
+  }
   const s=shots.get(e.sender.id)
   if(s && e.senderFrame.url===url('editor.html')){
     if(key==='shot')return {data:s.base,photo:s.photo}
@@ -360,6 +404,7 @@ function boot(){
       const screens=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}})
       const screen=screens.find(s=>s.display_id===selectedDisplay) || (screens.length===1 && screens[0])
       if(!screen)return cb({})
+      capturedDisplay=screen.display_id||selectedDisplay
       cb({video:screen})
     }catch{cb({})}
   })
@@ -368,7 +413,7 @@ function boot(){
   tray.on('click',()=>focus())
   const capture=()=>snap().catch(e=>{focus();alertUser(e.message)})
   if(!globalShortcut.register(hotkey,capture))hotkey=''
-  if(!globalShortcut.register(videoKey,()=>focus('record')))videoKey=''
+  if(!globalShortcut.register(videoKey,toggleDrawing))videoKey=''
   if(!globalShortcut.register(cameraKey,()=>focus('photo')))cameraKey=''
   tray.setContextMenu(Menu.buildFromTemplate([
     {label:'Снимок экрана   '+hotkey,click:capture},
@@ -382,7 +427,16 @@ function boot(){
   updater.schedule(state,save)
   setInterval(scan,12000)
   screen.on('display-added',update)
-  screen.on('display-removed',update)
+  screen.on('display-removed',(_,display)=>{
+    if(markup?.display.id===display.id)stopMarkup()
+    update()
+  })
+  screen.on('display-metrics-changed',(_,display,changes)=>{
+    if(markup?.display.id===display.id&&changes.some(k=>['bounds','scaleFactor','rotation'].includes(k))){
+      stopMarkup()
+      alertUser('Параметры дисплея изменились. Для рисования начните новую запись.')
+    }
+  })
 }
 if(!app.requestSingleInstanceLock())app.quit()
 else{

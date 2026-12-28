@@ -289,10 +289,13 @@ struct CameraView: View {
 struct RecordingControls: View {
     @ObservedObject var movie: MovieSession
     var cancel: () -> Void
+    var screen = false
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: screen ? 3 : 8) {
             Circle().fill(movie.phase == .paused ? Color.yellow : Color.red).frame(width: 8, height: 8)
-            Text(movie.time).font(.system(size: 13, weight: .medium, design: .monospaced))
+            Text(movie.time).font(.system(size: screen ? 12 : 13, weight: .medium, design: .monospaced))
+                .lineLimit(1).minimumScaleFactor(0.75)
+            if screen { MovieMarkupButtons(markup: movie.markup) }
             Button(action: movie.togglePause) {
                 Image(systemName: movie.phase == .paused ? "play.fill" : "pause.fill")
                     .frame(width: 28, height: 28).background(.white.opacity(0.14), in: Circle())
@@ -374,9 +377,9 @@ struct BubbleView: View {
         VStack(spacing: 10) {
             preview
             Group {
-                if movie.phase.live { RecordingControls(movie: movie, cancel: cancel) }
+                if movie.phase.live { RecordingControls(movie: movie, cancel: cancel, screen: true) }
                 else { launchControls }
-            }.padding(.horizontal, 12).frame(height: 44).background(CameraDesign.ink, in: Capsule())
+            }.padding(.horizontal, movie.phase.live ? 7 : 12).frame(height: 44).background(CameraDesign.ink, in: Capsule())
         }.frame(width: size.width, height: size.height)
             .overlay(alignment: .top) { topControls }
             .environment(\.colorScheme, .dark)

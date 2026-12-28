@@ -2,18 +2,20 @@
 
 Сделайте снимок экрана, выделите важное стрелкой или запишите короткое объяснение с камерой и голосом. Файлы сохраняются на компьютере. Можно отдельно включить закрытую загрузку новых записей Kadr и Zoom на YouTube.
 
-[**Скачать для Mac**](https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-macOS-Universal.dmg) · [**Скачать для Windows**](https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-Windows-x64-Setup.exe) · [Все выпуски](https://github.com/creatyvin/Kadr/releases)
+[**Скачать для Mac**](https://github.com/creatyvin/Kadr/releases/download/v0.15.0/Kadr-0.15.0-macOS-Universal.dmg) · [**Скачать для Windows**](https://github.com/creatyvin/Kadr/releases/download/v0.15.0/Kadr-0.15.0-Windows-x64-Setup.exe) · [Все выпуски](https://github.com/creatyvin/Kadr/releases)
 
-| Kadr 0.13.0 | Снимок | Панель записи |
+| Kadr 0.15.0 | Снимок | Панель записи |
 | --- | --- | --- |
 | macOS 14+ · Apple Silicon и Intel | ⇧⌘9 | ⇧⌘7 |
 | Windows 10/11 x64 · предварительная версия | Ctrl + Shift + 9 | Ctrl + Shift + 7 |
 
 Сборки для тестирования. У Mac-версии нет подписи Developer ID и нотариального заверения Apple. У Windows-версии нет подписи издателя. Система может заблокировать запуск.
 
-**[Сайт Kadr](https://kadr.creatyvin.com/)** · Публичная версия 0.13.0 проверяет обновления раз в сутки. После проверки подписи новая версия установится при выходе, когда нет незавершённых задач. В настройках можно отключить автоматику или проверить новую версию вручную. Для перехода с 0.12.0 установите обновление вручную один раз.
+**[Сайт Kadr](https://kadr.creatyvin.com/)** · Начиная с 0.13.0 публичная версия проверяет обновления раз в сутки. После проверки подписи новая версия установится при выходе, когда нет незавершённых задач. В настройках можно отключить автоматику или проверить новую версию вручную. Для перехода с 0.12.0 установите обновление вручную один раз.
 
-Для снимков и записи вход не нужен. Для YouTube в версиях с GitHub понадобится собственный клиент Google Cloud типа **Desktop app** с YouTube Data API v3. [Как подключить канал](Docs/YouTube.ru.md) · [Первые шаги](Docs/Start.ru.txt) · [Инструкция для Mac](Docs/README.ru.md) · [Кнопки редактора](Docs/Buttons.ru.md)
+Во время записи включите карандаш кнопкой или повторным нажатием сочетания записи. Удерживайте **Z** для стрелки, **A** для рамки или **Q** для свободного рисования. **Esc** возвращает управление мышью, **Delete** очищает рисунки. Подсветку кликов можно отключить кнопкой с указателем.
+
+Для снимков и записи вход не нужен. В публичной версии 0.15.0 откройте **YouTube и Zoom → Войти через Google** и подтвердите канал. [Как подключить канал](Docs/YouTube.ru.md) · [Первые шаги](Docs/Start.ru.txt) · [Инструкция для Mac](Docs/README.ru.md) · [Кнопки редактора](Docs/Buttons.ru.md)
 
 ![Редактор снимка в Kadr на Mac](Docs/Editor.png)
 
@@ -23,7 +25,7 @@ Kadr captures screenshots, takes photos and records camera or screen videos. The
 
 [Download installers and checksums](https://github.com/creatyvin/Kadr/releases) · [Build distribution packages](Docs/Packaging.md) · [MIT license](LICENSE)
 
-The GitHub builds include no shared Google credentials. Local capture works without an account. For YouTube uploads, supply your own Google Desktop OAuth registration and enable YouTube Data API v3. Keep JSON files, login codes, tokens and recordings out of issues and pull requests.
+Local capture works without an account. Version 0.13.0 and plain source builds use a personal Desktop OAuth registration with YouTube Data API v3 enabled. The 0.15.0 public distribution supports an embedded desktop registration for browser sign-in. Keep JSON files, login codes, tokens and recordings out of issues and pull requests.
 
 ## Build and run on Apple Silicon
 
@@ -58,6 +60,8 @@ Use the top-left camera button before or during a recording to switch to screen 
 
 ![Quick recording controls](Docs/QuickBubble.png)
 
+**Live annotations in 0.15.0 builds.** Use the pointer button during screen recording to toggle the yellow click ring. Click the pencil or repeat the recording shortcut (Mac **⇧⌘7**, Windows **Ctrl+Shift+7**) to draw. Choose a tool and drag, or hold **Z** for an arrow, **A** for a rectangle or **Q** for a pen while moving the pointer. Tap **Shift** to change color. Undo with **⌘Z** or **Ctrl+Z** and add **Shift** to redo. **Esc** returns control to the underlying app and keeps the marks visible. Open drawing mode again and press **Delete** to clear them from subsequent frames. The toolbar stays out of the video. Only the recorded display receives marks. Windows requires Windows 10 version 2004 or later for live annotations.
+
 Use **⇧⌘8** to switch modes in the camera window. Choose a camera and a microphone in the top bar. Selecting a microphone enables voice recording after macOS authorization. Kadr remembers both devices and the mute setting for **⇧⌘7**. If the selected microphone disconnects, choose another or mute before recording. A missing camera falls back to an available one on the next launch. Recording starts only when you click **Start recording**. Microphone audio is opt-in. System audio is excluded.
 
 ![Screen recording setup](Docs/ScreenVideo.png)
@@ -66,7 +70,7 @@ Screen mode records the entire display containing the preview window, including 
 
 ## Optional YouTube uploads
 
-In the team build, open **Settings → YouTube & Zoom → Sign in with Google**. You can enter the expected @handle or channel ID to guard against a wrong destination. Accept the terms and select your Google account in the browser. Minimize Settings with ⌘M if needed. Return to Kadr, check the avatar, handle, subscriber count and ID, then confirm the channel. Repeat to add another channel. Each macOS user has their own Keychain. No Google account credentials are shipped with the application. For long meetings, [verify the channel](https://www.youtube.com/verify).
+In builds with an embedded registration, open **Settings → YouTube & Zoom → Sign in with Google**. You can enter the expected @handle or channel ID to guard against a wrong destination. Accept the terms and select your Google account in the browser. Minimize Settings with ⌘M if needed. Return to Kadr, check the avatar, handle, subscriber count and ID, then confirm the channel. Repeat to add another channel. Each macOS user has their own Keychain. No Google account credentials are shipped with the application. For long meetings, [verify the channel](https://www.youtube.com/verify).
 
 Kadr only offers channels that Google returns for the current authorization. With multiple results, select a channel and let Kadr verify that the saved credential identifies that channel alone. If Google skips channel selection or returns an ambiguous authorization, check your [default channel](https://support.google.com/youtube/answer/6019090) and sign in again with a channel owner account. [Delegated Studio permissions](https://support.google.com/youtube/answer/9481328) alone do not enable API uploads. Changing the active channel in a browser does not redirect an existing Kadr or Zoom rule. The refresh button updates channel details without connecting another channel.
 

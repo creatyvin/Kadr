@@ -6,6 +6,8 @@ func tr(_ english: String, _ russian: String) -> String {
 }
 
 enum Preferences {
+    // Keep independently signed preview builds out of the installed app's upload queue and Keychain.
+    static let identifier = Bundle.main.bundleIdentifier ?? "com.creatyvin.Kadr"
     static let store = UserDefaults.standard
     static var downscale: Bool { store.bool(forKey: "downscale") }
     static var folder: URL {

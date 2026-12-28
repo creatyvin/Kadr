@@ -34,10 +34,23 @@ struct MovieLayout {
         return image.transformed(by: transform).cropped(to: rect)
     }
 
-    func compose(camera: CGImage?, desktop: CIImage?, circle: CGRect, screen: CGRect? = nil) -> CIImage? {
+    func compose(camera: CGImage?, desktop: CIImage?, circle: CGRect, screen: CGRect? = nil,
+                 markup: MovieInkFrame? = nil) -> CIImage? {
         guard display != nil else { return camera.map { fill(CIImage(cgImage: $0), into: bounds) } }
         guard let desktop else { return nil }
-        let background = fill(desktop, into: bounds)
+        var background = fill(desktop, into: bounds)
+        if let markup, markup.display == (screen ?? display) {
+            let scale = min(size.width / markup.display.width, size.height / markup.display.height)
+            for layer in markup.layers {
+                let rect = layer.rect
+                let t = CGAffineTransform(a: scale * rect.width / CGFloat(layer.image.width), b: 0,
+                                          c: 0, d: scale * rect.height / CGFloat(layer.image.height),
+                                          tx: bounds.midX + (rect.minX - markup.display.width / 2) * scale,
+                                          ty: bounds.midY + (rect.minY - markup.display.height / 2) * scale)
+                background = CIImage(cgImage: layer.image).transformed(by: t)
+                    .composited(over: background).cropped(to: bounds)
+            }
+        }
         guard let camera else { return background }
         let face = CIImage(cgImage: camera)
         let rect = outputCircle(circle, on: screen)
@@ -147,10 +160,11 @@ final class MovieWriter {
         segmentStart = CMTime(seconds: clock.elapsed(now), preferredTimescale: 48000)
     }
 
-    func append(camera: CGImage?, desktop: CIImage?, circle: CGRect, screen: CGRect? = nil, now: TimeInterval) throws {
+    func append(camera: CGImage?, desktop: CIImage?, circle: CGRect, screen: CGRect? = nil,
+                markup: MovieInkFrame? = nil, now: TimeInterval) throws {
         guard writer.status == .writing else { throw writer.error ?? failure }
         guard !hasFrames || clock.running, video.isReadyForMoreMediaData,
-              let composite = layout.compose(camera: camera, desktop: desktop, circle: circle, screen: screen) else { return }
+              let composite = layout.compose(camera: camera, desktop: desktop, circle: circle, screen: screen, markup: markup) else { return }
         let t = CMTime(seconds: clock.elapsed(now), preferredTimescale: 600)
         guard !hasFrames || t > lastVideo else { return }
         var pixelBuffer: CVPixelBuffer?

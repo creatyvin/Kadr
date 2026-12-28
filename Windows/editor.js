@@ -2,24 +2,9 @@
 const $=id=>document.getElementById(id), call=window.kadr.call
 const img=new Image(),canvas=$('canvas'),ctx=canvas.getContext('2d')
 let select,mode='select',drag,marks=[],redo=[],ink=0,base,loaded=false,busy=false
-const colors=['#ff343f','#7dff36','#15cbff','#ffdb27']
+const colors=KadrInk.colors
 function tool(t){mode=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t))}
-function paint(c,m){
-  c.strokeStyle=c.fillStyle=m.color
-  c.lineWidth=Math.max(2,Math.round(canvas.width/innerWidth*3))
-  c.lineJoin=c.lineCap='round'
-  const [a,b]=[m.points[0],m.points.at(-1)]
-  if(m.kind==='box'){c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);return}
-  c.beginPath();c.moveTo(a.x,a.y)
-  for(const p of m.points)c.lineTo(p.x,p.y)
-  c.stroke()
-  if(m.kind==='arrow'){
-    const angle=Math.atan2(b.y-a.y,b.x-a.x),len=5*c.lineWidth
-    c.beginPath();c.moveTo(b.x,b.y)
-    for(const dir of [-1,1])c.lineTo(b.x-len*Math.cos(angle+dir*.43),b.y-len*Math.sin(angle+dir*.43))
-    c.closePath();c.fill()
-  }
-}
+function paint(c,m){KadrInk.paint(c,m,Math.max(2,Math.round(canvas.width/innerWidth*3)))}
 function content(c){
   c.drawImage(img,0,0)
   for(const m of marks)paint(c,m)
@@ -108,7 +93,7 @@ onkeydown=e=>{
     return
   }
   if(e.key==='Shift'&&!e.repeat)$('color').click()
-  const t={KeyZ:'arrow',KeyA:'box',KeyQ:'pen'}[e.code]
+  const t=KadrInk.keys[e.code]
   if(t)tool(t)
 }
 onresize=render

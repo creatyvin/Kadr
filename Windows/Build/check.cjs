@@ -32,6 +32,16 @@ test('updater only accepts signed, newer Kadr builds with the exact bytes',async
     assert.throws(()=>release(bad,pin,'0.12.0'))
 })
 const client={client_id:'test.apps.googleusercontent.com',client_secret:'fixture'}
+test('public installers accept only Kadr Public and discard unrelated fields',async()=>{
+  const {publicClient}=await import('../../Scripts/public-client.mjs')
+  const source=project_id=>JSON.stringify({installed:{...client,project_id,refresh_token:'private'},web:{}})
+  assert.deepEqual(JSON.parse(publicClient(source('kadr-public'))),{installed:{...client,project_id:'kadr-public'}})
+  assert.deepEqual(desktopClient(source('kadr-public'),true),client)
+  for(const id of [undefined,'kadr-desktop','personal']){
+    assert.throws(()=>publicClient(source(id)))
+    assert.throws(()=>desktopClient(source(id),true))
+  }
+})
 test('public build imports only the Desktop registration and ignores endpoints',()=>{
   const raw=JSON.stringify({installed:{...client,auth_uri:'https://example.org',redirect_uris:['http://example.org']}})
   assert.deepEqual(desktopClient(raw),client)
@@ -125,4 +135,63 @@ test('Zoom: old, partial, duplicated, changed, renamed and symlinked recordings 
   assert.deepEqual(await scan.ready(dir,since,[v],later),[])
   await fs.appendFile(recent,'extra')
   assert.ok(!sameFile(await statMovie(recent),v))
+})
+
+const {MovieMarkup,relative}=require('../markup.cjs')
+const {Scene,keys}=require('../ink.js')
+const {EventEmitter}=require('node:events')
+test('screen ink uses editor keys, constrained shapes, undo and clear',()=>{
+  const scene=new Scene(1200,900)
+  assert.deepEqual(keys,{KeyZ:'arrow',KeyA:'box',KeyQ:'pen'})
+  for(const kind of Object.values(keys)){
+    scene.apply({op:'start',kind,color:'#ffdb27',p:{x:100,y:100}})
+    scene.apply({op:'move',shift:true,p:{x:130,y:125}})
+    scene.apply({op:'move',shift:true,p:{x:150,y:95}})
+    scene.apply({op:'end'})
+  }
+  assert.equal(scene.marks[0].points[1].y,100)
+  assert.deepEqual(scene.marks[1].points[1],{x:150,y:50})
+  assert.equal(scene.marks[2].points.length,3)
+  scene.apply({op:'undo'});assert.equal(scene.marks.length,2)
+  scene.apply({op:'redo'});assert.equal(scene.marks.length,3)
+  scene.apply({op:'clear'})
+  assert.equal(scene.marks.length,0)
+  scene.apply({op:'click',p:{x:50,y:50}},100)
+  scene.draw(null,0,0,560)
+  assert.equal(scene.clicks.length,0)
+})
+test('only new press edges on the recorded display are highlighted and listeners stop on pause',async()=>{
+  const bounds={x:-1280,y:140,width:1280,height:720}
+  assert.deepEqual(relative({x:-880,y:240},bounds),{x:400,y:100})
+  assert.equal(relative({x:0,y:250},bounds),undefined)
+  const events=[]
+  const win=Object.assign(new EventEmitter(),{
+    webContents:Object.assign(new EventEmitter(),{send(){}}),
+    setContentProtection(){},setIgnoreMouseEvents(value){this.passThrough=value},setAlwaysOnTop(){},
+    loadFile(){},setBounds(){},showInactive(){},setFocusable(){},focus(){},isDestroyed(){return false},destroy(){}
+  })
+  const panel={webContents:{send:(event,data)=>events.push({event,data})},
+    isDestroyed:()=>false,isVisible:()=>true,isMinimized:()=>false,isFocused:()=>false,moveTop(){},
+    getBounds:()=>({...bounds,width:150,height:150})}
+  let down=1,pos={x:-880,y:240},blocked=false
+  const ink=new MovieMarkup({win,panel,display:{bounds},clicks:true,cursor:()=>pos,blocked:()=>blocked,buttons:()=>()=>down})
+  try{
+    await ink.open('fixture')
+    function press(){down=0;ink.poll();down=1;ink.poll();ink.poll()}
+    ink.poll();press()
+    blocked=true;press();blocked=false
+    pos={x:-1250,y:160};press()
+    pos={x:300,y:150};press()
+    assert.deepEqual(events.filter(e=>e.data?.op==='click').map(e=>e.data.p),[{x:400,y:100}])
+    ink.edit(true)
+    assert.equal(win.passThrough,false)
+    ink.pause(true);ink.edit(true)
+    assert.equal(win.passThrough,true)
+    assert.equal(ink.drawing,false)
+    ink.pause(false);ink.edit(true)
+    assert.equal(ink.drawing,true)
+    ink.command('done')
+    assert.equal(win.passThrough,true)
+  }finally{ink.stop()}
+  assert.equal(ink.ready,false)
 })

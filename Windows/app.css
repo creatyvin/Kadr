@@ -26,5 +26,10 @@ input:not([type=checkbox]){width:100%}input[type=checkbox]{accent-color:var(--ac
 #toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#16233d;color:white;border-radius:12px;padding:12px 18px;box-shadow:0 5px 22px #172e4b26;width:max-content;max-width:94%;font-size:14px;z-index:3}
 .compact header,.compact #record>*:not(.card),.compact #record>.card>*:not(#recordBar),.compact #recent,.compact #recordBar #photo,.compact #recordBar #start{display:none!important}
 .compact main,.compact .card,.compact #recordBar{margin:0;width:100%;border:0;padding:0}
-.compact #recordBar{height:100vh;padding:14px;gap:8px}.compact #clock{font-size:16px}.compact #clock:before{content:"● ";color:#d82f46}
+.compact #recordBar{height:100vh;padding:12px;gap:7px;flex-wrap:nowrap}
+.compact #recordBar button{padding:7px 10px}
+.compact #recordBar button[aria-pressed=true]{background:#dff5f0;color:#006658;border-color:#76cfba}
+#recordBar svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+#clicks path{fill:currentColor}
+.compact #clock{font-size:16px}.compact #clock:before{content:"● ";color:#d82f46}
 @media(max-width:770px){header{padding:0 14px;gap:6px}nav button{padding:5px 9px}}

@@ -14,7 +14,7 @@ codesign --verify --strict --all-architectures --verbose=2 "$mount/Kadr.app"
 test -f "$mount/.DS_Store"
 ls -la "$mount"
 if [[ "${KADR_PUBLIC:-0}" == 1 ]]; then
-    test ! -e "$mount/Kadr.app/Contents/Resources/GoogleDesktop.json"
+    node Scripts/public-client.mjs "$mount/Kadr.app/Contents/Resources" --check
     cmp "$mount/Kadr.app/Contents/Resources/UpdateKey.txt" Resources/UpdateKey.txt
 else
     cmp "$mount/Kadr.app/Contents/Resources/GoogleDesktop.json" "dist/Kadr.app/Contents/Resources/GoogleDesktop.json"
@@ -22,5 +22,12 @@ fi
 cmp "$mount/Kadr.app/Contents/Resources/Kadr-test.mp4" Resources/Kadr-test.mp4
 find "$mount/Kadr.app" -type f -print
 lipo -archs "$mount/Kadr.app/Contents/MacOS/Kadr"
-arch -arm64 "$mount/Kadr.app/Contents/MacOS/Kadr" --check-access
-arch -x86_64 "$mount/Kadr.app/Contents/MacOS/Kadr" --check-access
+for arch in arm64 x86_64; do
+    result=$(arch "-$arch" "$mount/Kadr.app/Contents/MacOS/Kadr" --check-access)
+    printf '%s\n' "$result"
+    if [[ "${KADR_PUBLIC:-0}" != 1 || -n "${KADR_PUBLIC_OAUTH:-}" ]]; then
+        grep -qx 'Google sign-in: bundled' <<<"$result"
+    else
+        grep -qx 'Google sign-in: manual' <<<"$result"
+    fi
+done

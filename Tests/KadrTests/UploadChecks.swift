@@ -69,6 +69,11 @@ extension Checks {
     static func uploads(_ original: URL, dir: URL) async throws {
         let data = Data(#"{"installed":{"client_id":"test.apps.googleusercontent.com","client_secret":"secret+test","auth_uri":"https://example.com"}}"#.utf8)
         let client = try GoogleClient.imported(data)
+        let registration = #"{"installed":{"client_id":"test.apps.googleusercontent.com","client_secret":"secret+test","project_id":"kadr-public"}}"#
+        let team = registration.replacingOccurrences(of: "kadr-public", with: "kadr-desktop")
+        check((try? GoogleClient.imported(Data(registration.utf8), publicBuild: true)) == client, "public Google sign-in")
+        check((try? GoogleClient.imported(Data(team.utf8), publicBuild: true)) == nil, "reject team OAuth in public builds")
+        check((try? GoogleClient.imported(data, publicBuild: true)) == nil, "require public project")
         check((try? GoogleClient.imported(Data(#"{"web":{}}"#.utf8))) == nil, "only desktop OAuth files")
         let login = GoogleLogin()
         let url = login.authorizationURL(client, redirect: "http://127.0.0.1:3123/")

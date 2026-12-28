@@ -126,7 +126,7 @@ struct UploadLibrary: Codable {
     }
 
     static var location: URL {
-        URL.applicationSupportDirectory.appendingPathComponent("com.creatyvin.Kadr/YouTube.json")
+        URL.applicationSupportDirectory.appendingPathComponent(Preferences.identifier).appendingPathComponent("YouTube.json")
     }
 
     func save(to url: URL) throws {

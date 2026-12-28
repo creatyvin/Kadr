@@ -8,10 +8,11 @@ const channelError = 'Google не подтвердил доступ к этом�
 const b64 = b => b.toString('base64url')
 const nonce = () => b64(crypto.randomBytes(32))
 
-function desktopClient(raw) {
+function desktopClient(raw, publicBuild=false) {
   let installed
   try { installed = JSON.parse(raw).installed } catch {}
-  check(typeof installed?.client_id === 'string' && /^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(installed.client_id)
+  check((!publicBuild || installed?.project_id === 'kadr-public')
+    && typeof installed?.client_id === 'string' && /^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(installed.client_id)
     && typeof installed.client_secret === 'string' && installed.client_secret.trim(),
     'Выберите JSON клиента Desktop app из Google Cloud.')
   return {client_id:installed.client_id,client_secret:installed.client_secret}

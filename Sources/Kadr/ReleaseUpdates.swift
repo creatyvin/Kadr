@@ -131,7 +131,7 @@ final class ReleaseUpdates: ObservableObject {
     static let shared = ReleaseUpdates()
     private let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     private let pin: Data? = {
-        guard GoogleClient.bundled == nil,
+        guard Bundle.main.url(forResource: "GoogleDesktop", withExtension: "json") == nil,
               let url = Bundle.main.url(forResource: "UpdateKey", withExtension: "txt"),
               let key = try? String(contentsOf: url, encoding: .utf8) else { return nil }
         return Data(base64Encoded: key.trimmingCharacters(in: .whitespacesAndNewlines))

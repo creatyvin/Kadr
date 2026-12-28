@@ -20,13 +20,14 @@ for arch in arm64 x86_64; do
 done
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Resources/Info.plist "$app/Contents/"
-cp Resources/{Kadr-test.mp4,GoogleMark.png} dist/Kadr.app/Contents/Resources/AppIcon.icns LICENSE "$app/Contents/Resources/"
+cp Resources/{Kadr-test.mp4,GoogleMark.png} LICENSE "$app/Contents/Resources/"
+iconutil -c icns .build/AppIcon.iconset -o "$app/Contents/Resources/AppIcon.icns"
 for locale in ru en; do
     mkdir -p "$app/Contents/Resources/$locale.lproj"
     cp "Resources/$locale.lproj/InfoPlist.strings" "$app/Contents/Resources/$locale.lproj/"
 done
 if [[ "${KADR_PUBLIC:-0}" == 1 ]]; then
-    test ! -e "$app/Contents/Resources/GoogleDesktop.json"
+    node Scripts/public-client.mjs "$app/Contents/Resources"
     cp Resources/UpdateKey.txt "$app/Contents/Resources/"
 else
     export KADR_GOOGLE_DESKTOP="${KADR_GOOGLE_DESKTOP:-$PWD/dist/Kadr.app/Contents/Resources/GoogleDesktop.json}"

@@ -10,21 +10,31 @@ struct GoogleClient: Codable, Equatable {
     // A distribution build contains only the shared desktop app registration.
     // A user's Google authorization always comes from a new PKCE browser flow.
     static let bundled: GoogleClient? = {
-        guard let url = Bundle.main.url(forResource: "GoogleDesktop", withExtension: "json"),
+        let isPublic = Bundle.main.url(forResource: "UpdateKey", withExtension: "txt") != nil
+        let resource = isPublic ? "KadrPublicOAuth" : "GoogleDesktop"
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
-        return try? imported(data)
+        return try? imported(data, publicBuild: isPublic)
     }()
 
-    static func imported(_ data: Data) throws -> GoogleClient {
-        struct Export: Decodable { let installed: GoogleClient }
+    static func imported(_ data: Data, publicBuild: Bool = false) throws -> GoogleClient {
+        struct Export: Decodable {
+            struct Desktop: Decodable {
+                let project_id: String?
+                let client_id: String
+                let client_secret: String
+            }
+            let installed: Desktop
+        }
         guard let client = try? JSONDecoder().decode(Export.self, from: data).installed,
+              !publicBuild || client.project_id == "kadr-public",
               client.client_id.hasSuffix(".apps.googleusercontent.com"),
-              !client.client_secret.isEmpty else {
+              !client.client_secret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw Failure(tr("Choose the Desktop app JSON downloaded from Google Cloud.",
                              "Выберите JSON типа Desktop app из Google Cloud."))
         }
         // Never take endpoints or redirect URIs from an imported file.
-        return client
+        return GoogleClient(client_id: client.client_id, client_secret: client.client_secret)
     }
 }
 
@@ -75,7 +85,7 @@ struct YouTubeAccount: Codable, Identifiable {
 enum ChannelKeychain {
     private static let key: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "com.creatyvin.Kadr.YouTube",
+        kSecAttrService as String: Preferences.identifier + ".YouTube",
         kSecAttrAccount as String: "channels"
     ]
 

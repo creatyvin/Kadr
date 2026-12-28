@@ -37,6 +37,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
             print("Camera:", status(.video))
             print("Microphone:", status(.audio))
             print("Displays:", NSScreen.screens.count)
+            print("Google sign-in:", GoogleClient.bundled == nil ? "manual" : "bundled")
             print("Launch at login:", SMAppService.mainApp.status == .enabled)
             return
         }

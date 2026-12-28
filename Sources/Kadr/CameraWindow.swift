@@ -177,6 +177,7 @@ final class CameraWindow: NSObject, NSWindowDelegate {
     }
 
     func beginScreenshot() {
+        movie.markup.endDrawing()
         model.manualShutter()
         restoreFocus = window.isKeyWindow
         takingScreenshot = true
@@ -297,6 +298,10 @@ final class CameraWindow: NSObject, NSWindowDelegate {
         cursor.target = self
         cursor.state = movie.showsCursor ? .on : .off
         cursor.isEnabled = !busy
+        let clicks = menu.addItem(withTitle: tr("Highlight clicks", "Подсвечивать клики"),
+                                  action: #selector(toggleClicks), keyEquivalent: "")
+        clicks.target = self
+        clicks.state = movie.markup.showsClicks ? .on : .off
         menu.addItem(.separator())
         let preferences = menu.addItem(withTitle: tr("Kadr Settings…", "Настройки Kadr…"),
                                         action: #selector(openSettings), keyEquivalent: ",")
@@ -308,6 +313,7 @@ final class CameraWindow: NSObject, NSWindowDelegate {
     @objc private func openSettings() { onSettings?() }
 
     func prepareForSettings() {
+        movie.markup.endDrawing()
         window.level = .normal
         model.manualShutter()
         movie.reviewPlayer?.pause()
@@ -327,6 +333,8 @@ final class CameraWindow: NSObject, NSWindowDelegate {
               let screen = NSScreen.screens.first(where: { $0.captureID == id.uint32Value }) else { return }
         bubble?.move(to: screen)
     }
+
+    @objc private func toggleClicks() { movie.markup.showsClicks.toggle() }
 
     @objc private func toggleCursor() {
         movie.showsCursor.toggle()
@@ -362,6 +370,7 @@ final class CameraWindow: NSObject, NSWindowDelegate {
         panel.moved = { [weak self] frame, screen in
             self?.target = screen
             self?.movie.moveCircle(frame, on: screen)
+            if let self, self.movie.phase.live { self.movie.markup.move(to: screen) }
         }
         panel.setCompact(model.phase == .off)
         return panel
@@ -373,6 +382,10 @@ final class CameraWindow: NSObject, NSWindowDelegate {
 
     func showQuick() {
         guard !closing, let screen = pointerScreen else { return }
+        if movie.phase == .recording, bubble != nil, !takingScreenshot {
+            movie.markup.toggleDrawing()
+            return
+        }
         guard !busy else { show(); return }
         model.chooseMode(.screen)
         window.orderOut(nil)
@@ -412,7 +425,10 @@ final class CameraWindow: NSObject, NSWindowDelegate {
 
     private func changed(_ phase: MovieSession.Phase) {
         guard !closing else { return }
+        if !phase.live { movie.markup.stop() }
         if phase.live, let bubble {
+            movie.markup.move(to: bubble.display)
+            movie.markup.recording = phase == .recording
             window.orderOut(nil)
             movie.moveCircle(bubble.circle, on: bubble.display)
             bubble.orderFrontRegardless()
@@ -502,6 +518,7 @@ final class CameraWindow: NSObject, NSWindowDelegate {
         NotificationCenter.default.removeObserver(self)
         bubble?.orderOut(nil)
         bubble = nil
+        movie.markup.stop()
         movie.cancel()
         model.stop()
         let callback = onClose
