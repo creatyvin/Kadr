@@ -24,3 +24,5 @@ credentials*.json
 token*.json
 # The Pages site is maintained in a separate repository.
 /Docs/site/
+/Site/.cloudflare/
+/Site/.dev.vars*
