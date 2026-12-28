@@ -1,5 +1,7 @@
 'use strict'
 const {test}=require('node:test')
+const crypto=require('node:crypto')
+const {fileOK,release}=require('../updates.cjs')
 const assert=require('node:assert/strict')
 const fs=require('node:fs/promises')
 const os=require('node:os')
@@ -7,6 +9,28 @@ const path=require('node:path')
 const {YouTube,login,matches,sessionURL,desktopClient}=require('../youtube.cjs')
 const {ZoomScan,isZoom,hasMp4Metadata,statMovie,sameFile}=require('../zoom.cjs')
 const sample='Resources/Kadr-test.mp4'
+test('updater only accepts signed, newer Kadr builds with the exact bytes',async()=>{
+  const {publicKey,privateKey}=crypto.generateKeyPairSync('ed25519')
+  const pin=publicKey.export({format:'jwk'}).x
+  const bytes=await fs.readFile(sample)
+  const windows={size:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')}
+  const envelope=(version,channel='Kadr-public-v1',tamper=false)=>{
+    const raw=Buffer.from(JSON.stringify({version,channel,windows}))
+    const signature=crypto.sign(null,raw,privateKey).toString('base64')
+    if(tamper)raw[15]^=1
+    return JSON.stringify({payload:raw.toString('base64'),signature})
+  }
+  const signed=envelope('0.13.0')
+  const update=release(signed,pin,'0.9.9')
+  assert.equal(update.url,'https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-Windows-x64-Setup.exe')
+  assert(fileOK(sample,update))
+  assert(!fileOK(sample,{...update,sha256:'f'.repeat(64)}))
+  assert(!fileOK(sample,{...update,size:11}))
+  assert.equal(release(signed,pin,'0.13.0'),null)
+  assert.equal(release(signed,pin,'1.0.0'),null)
+  for(const bad of [envelope('../'),envelope('1.2.3-beta'),envelope('1.2.3','other'),envelope('1.2.3',undefined,true)])
+    assert.throws(()=>release(bad,pin,'0.12.0'))
+})
 const client={client_id:'test.apps.googleusercontent.com',client_secret:'fixture'}
 test('public build imports only the Desktop registration and ignores endpoints',()=>{
   const raw=JSON.stringify({installed:{...client,auth_uri:'https://example.org',redirect_uris:['http://example.org']}})

@@ -275,6 +275,9 @@ struct SettingsView: View {
                         Text(loginError).foregroundStyle(.red)
                     }
                 }
+                if ReleaseUpdates.shared.available {
+                    Section { UpdatePanel(updates: .shared) }
+                }
                 Section {
                     LabeledContent(tr("Capture shortcut", "Клавиши для снимка")) {
                         RecordButton(label: shortcut, change: { update($0) }).frame(width: 145, height: 26)

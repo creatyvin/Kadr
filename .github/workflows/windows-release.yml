@@ -36,6 +36,9 @@ jobs:
           if ($install.ExitCode -ne 0) { throw 'Setup failed' }
           $folder = Join-Path $env:LOCALAPPDATA 'Programs\Kadr'
           $app = Join-Path $folder 'Kadr.exe'
+          $upgrade = Start-Process -FilePath $setup.FullName -ArgumentList '/S /KADRUPDATE' -PassThru -Wait
+          if ($upgrade.ExitCode -ne 0) { throw 'Staged update failed' }
+          Write-Output 'Installed an update over the test installation.'
           foreach ($item in 'Kadr.exe','resources\app.asar','resources\Kadr-test.mp4','Uninstall.exe') {
             if (!(Test-Path (Join-Path $folder $item))) { throw "Missing $item" }
           }

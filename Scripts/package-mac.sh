@@ -1,14 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-stage="$PWD/.build/share/mac"
+version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)
+stage="$PWD/.build/share/mac-$version"
 out="$PWD/dist"
 if [[ "${KADR_PUBLIC:-0}" == 1 ]]; then
-    stage="$PWD/.build/share/public/mac"
+    stage="$PWD/.build/share/public/mac-$version"
     out="$PWD/dist/public"
 fi
 mkdir -p "$stage" "$out"
-version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)
 dmg="$out/Kadr-$version-macOS-Universal.dmg"
 app="$stage/Kadr.app"
 test ! -e "$app"
@@ -27,6 +27,7 @@ for locale in ru en; do
 done
 if [[ "${KADR_PUBLIC:-0}" == 1 ]]; then
     test ! -e "$app/Contents/Resources/GoogleDesktop.json"
+    cp Resources/UpdateKey.txt "$app/Contents/Resources/"
 else
     export KADR_GOOGLE_DESKTOP="${KADR_GOOGLE_DESKTOP:-$PWD/dist/Kadr.app/Contents/Resources/GoogleDesktop.json}"
     export KADR_GOOGLE_PROJECT=kadr-desktop

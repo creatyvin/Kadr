@@ -15,6 +15,7 @@ test -f "$mount/.DS_Store"
 ls -la "$mount"
 if [[ "${KADR_PUBLIC:-0}" == 1 ]]; then
     test ! -e "$mount/Kadr.app/Contents/Resources/GoogleDesktop.json"
+    cmp "$mount/Kadr.app/Contents/Resources/UpdateKey.txt" Resources/UpdateKey.txt
 else
     cmp "$mount/Kadr.app/Contents/Resources/GoogleDesktop.json" "dist/Kadr.app/Contents/Resources/GoogleDesktop.json"
 fi

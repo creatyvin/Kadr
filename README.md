@@ -2,14 +2,16 @@
 
 Сделайте снимок экрана, выделите важное стрелкой или запишите короткое объяснение с камерой и голосом. Файлы сохраняются на компьютере. Можно отдельно включить закрытую загрузку новых записей Kadr и Zoom на YouTube.
 
-[**Скачать для Mac**](https://github.com/creatyvin/Kadr/releases/download/v0.12.0/Kadr-0.12.0-macOS-Universal.dmg) · [**Скачать для Windows**](https://github.com/creatyvin/Kadr/releases/download/v0.12.0/Kadr-0.12.0-Windows-x64-Setup.exe) · [Все выпуски](https://github.com/creatyvin/Kadr/releases)
+[**Скачать для Mac**](https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-macOS-Universal.dmg) · [**Скачать для Windows**](https://github.com/creatyvin/Kadr/releases/download/v0.13.0/Kadr-0.13.0-Windows-x64-Setup.exe) · [Все выпуски](https://github.com/creatyvin/Kadr/releases)
 
-| Kadr 0.12.0 | Снимок | Панель записи |
+| Kadr 0.13.0 | Снимок | Панель записи |
 | --- | --- | --- |
 | macOS 14+ · Apple Silicon и Intel | ⇧⌘9 | ⇧⌘7 |
 | Windows 10/11 x64 · предварительная версия | Ctrl + Shift + 9 | Ctrl + Shift + 7 |
 
 Сборки для тестирования. У Mac-версии нет подписи Developer ID и нотариального заверения Apple. У Windows-версии нет подписи издателя. Система может заблокировать запуск.
+
+**[Сайт Kadr](https://creatyvin.github.io/kadr/)** · Публичная версия 0.13.0 проверяет обновления раз в сутки. После проверки подписи новая версия установится при выходе, когда нет незавершённых задач. В настройках можно отключить автоматику или проверить новую версию вручную. Для перехода с 0.12.0 установите обновление вручную один раз.
 
 Для снимков и записи вход не нужен. Для YouTube в версиях с GitHub понадобится собственный клиент Google Cloud типа **Desktop app** с YouTube Data API v3. [Как подключить канал](Docs/YouTube.ru.md) · [Первые шаги](Docs/Start.ru.txt) · [Инструкция для Mac](Docs/README.ru.md) · [Кнопки редактора](Docs/Buttons.ru.md)
 

@@ -7,6 +7,7 @@ const {pathToFileURL}=require('node:url')
 const {randomUUID}=require('node:crypto')
 const {YouTube,login,matches,desktopClient}=require('./youtube.cjs')
 const {ZoomScan,statMovie,sameFile}=require('./zoom.cjs')
+const {Updater}=require('./updates.cjs')
 const here=f=>path.join(__dirname,f)
 const url=f=>pathToFileURL(here(f)).href
 const config=path.join(app.getPath('userData'),'kadr.json')
@@ -18,6 +19,9 @@ let panel,tray,exiting=false,recording=false,selectedDisplay,streamFile,uploadin
 let hotkey='Ctrl+Shift+9',videoKey='Ctrl+Shift+7',cameraKey='Ctrl+Shift+8'
 const shots=new Map()
 const zoom=new ZoomScan()
+const updater=new Updater(app,update)
+let restartForUpdate=false
+function busyForUpdate(){return !!(recording || shots.size || signing || pending || uploading || state.jobs.some(j=>j.status==='queued'))}
 
 function save() {
   const tmp=config+'.tmp'
@@ -37,7 +41,7 @@ function load() {
   save()
 }
 function info() {
-  return {...state,channels:state.channels.map(({secret,...c})=>c),
+  return {...state,updates:updater.info(),channels:state.channels.map(({secret,...c})=>c),
     jobs:state.jobs.slice(0,40).map(({file,...j})=>({...j,name:path.basename(file)})),
     hotkey,videoKey,cameraKey,needsClient:!bundled,signing:!!signing,proposals:pending?.channels || [],
     target:pending?.target || '',displays:screen.getAllDisplays().map((d,i)=>({id:String(d.id),name:d.label || 'Экран '+(i+1)}))}
@@ -237,6 +241,19 @@ async function finishMovie(discard=false,normal=false){
 let latest=''
 const actions={
   info,
+  autoUpdate:value=>{
+    state.autoUpdate=!!value
+    if(value)void updater.check()
+    else updater.stop()
+    save()
+  },
+  checkUpdate:()=>updater.check(),
+  restartUpdate:()=>{
+    if(!updater.ready)return
+    if(busyForUpdate())throw Error('Сначала завершите съёмку, редактирование, вход или загрузку.')
+    restartForUpdate=true
+    app.quit()
+  },
   screenshot:()=>snap(),
   photo:data=>{if(typeof data==='string' && data.startsWith('data:image/png;base64,'))return snap(data)},
   display:id=>{selectedDisplay=String(id)},
@@ -362,6 +379,7 @@ function boot(){
     {label:'Выйти',click:()=>app.quit()}]))
   panel.once('ready-to-show',()=>{if(!process.argv.includes('--tray'))focus()})
   panel.loadFile(here('index.html'))
+  updater.schedule(state,save)
   setInterval(scan,12000)
   screen.on('display-added',update)
   screen.on('display-removed',update)
@@ -371,6 +389,14 @@ else{
   app.on('second-instance',()=>focus())
   app.on('before-quit',e=>{
     if(recording){e.preventDefault();focus();alertUser('Остановите запись перед выходом.');return}
+    if(updater.ready && (restartForUpdate || state.autoUpdate!==false) && !busyForUpdate() && !exiting){
+      if(!updater.install(restartForUpdate) && restartForUpdate){
+        restartForUpdate=false
+        e.preventDefault()
+        alertUser('Установите обновление вручную из выпуска Kadr на GitHub.')
+        return
+      }
+    }
     exiting=true
     signing?.abort()
     uploading?.ctrl.abort()

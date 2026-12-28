@@ -54,3 +54,11 @@ Before general rollout, run the preview under a standard Windows account. Check 
 ```
 
 Share the folder for the specific version in dist, or just the matching installer and the quick-start file. Keep the staging area, local settings and all other dist files on the build machine.
+
+## Publishing public updates
+
+With `KADR_PUBLIC=1`, run both packaging and checking scripts and then `./Scripts/collect-installers.sh`. On the release Mac run `node Scripts/sign-release.mjs`. Attach the resulting `Kadr-update.json`, both installers, and SHA256SUMS.txt from that version's folder under dist/public to the same stable GitHub release. Tag it with v followed by the exact three-part version. Check public downloads before announcing it. An unsigned release cannot update existing installations.
+
+The Ed25519 public key lives in Resources/UpdateKey.txt. The private key is in the release operator's local Application Support/Kadr Releases directory. Back it up securely off the build machine. Never upload it. The initialization switch is for a new project identity only. Existing installations reject a replacement key.
+
+Eligible public builds check the stable GitHub release daily. A signed manifest binds the version to the size and SHA-256 of each installer. Both clients derive the package URL from the version and a fixed repository. Team builds do not follow the public feed. On macOS, install Kadr.app in a writable Applications directory. Windows uses a per-user installation. Use Settings for a manual check and restart. Version 0.12.0 predates automatic updates.

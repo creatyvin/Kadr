@@ -15,6 +15,7 @@ enum Checks {
         Preferences.store.setVolatileDomain(["downscale": false, "language": "ru", "width": 3.0],
                                             forName: UserDefaults.argumentDomain)
         geometry()
+        try updates()
         captureNames()
         try output()
         try editor()

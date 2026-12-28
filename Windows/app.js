@@ -68,6 +68,14 @@ function render(data) {
     if(data.displays.some(d=>d.id===prev))$('monitor').value=prev
     $('startup').checked=data.startup
     $('ownClient').hidden=!data.needsClient
+    const u=data.updates
+    $('version').textContent='Kadr '+u.current+' · Windows x64 · Предварительная версия'
+    $('updateCard').hidden=!u.supported
+    $('autoUpdate').checked=data.autoUpdate!==false
+    $('updateText').textContent=u.status
+    $('checkUpdate').disabled=u.busy
+    $('checkUpdate').hidden=!!u.ready
+    $('restartUpdate').hidden=!u.ready
     for(const key of ['photo','movie','zoom']){
       $(key+'Path').textContent=data.folders[key]||'Папка не выбрана'
       $(key+'Path').title=data.folders[key]
@@ -135,6 +143,9 @@ for(const b of document.querySelectorAll('[data-folder]'))b.onclick=()=>call('fo
 for(const b of document.querySelectorAll('[data-show]'))b.onclick=()=>call('showFolder',b.dataset.show)
 $('snap').onclick=()=>call('screenshot')
 $('startup').onchange=()=>call('startup',$('startup').checked)
+$('autoUpdate').onchange=()=>call('autoUpdate',$('autoUpdate').checked)
+$('checkUpdate').onclick=()=>call('checkUpdate')
+$('restartUpdate').onclick=()=>call('restartUpdate')
 $('agree').onchange=()=>$('connect').disabled=!$('agree').checked
 $('add').onclick=()=>{$('login').hidden=false;$('target').focus()}
 $('mini').onclick=()=>call('minimize')

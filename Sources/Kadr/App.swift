@@ -61,6 +61,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
         UploadCenter.shared.notify = { [weak self] in self?.showToast($0) }
         UploadCenter.shared.openSettings = { [weak self] in self?.youtubeSettings() }
         UploadCenter.shared.start()
+        ReleaseUpdates.shared.mayRestart = { [weak self] in
+            guard let self, !self.preparing, !self.restarting, self.session == nil, self.camera == nil,
+                  self.panel?.attachedSheet == nil, NSApp.modalWindow == nil else { return false }
+            let uploads = UploadCenter.shared
+            return uploads.active == nil && !uploads.showingConnection && !uploads.connecting && !uploads.confirming
+        }
+        ReleaseUpdates.shared.start()
         hotkey.pressed = { [weak self] in
             if !SettingsView.recordingShortcut { self?.capture() }
         }
@@ -208,6 +215,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
     @objc private func quit() { NSApp.terminate(nil) }
 
     func applicationWillTerminate(_ notification: Notification) {
+        ReleaseUpdates.shared.onQuit()
         if let localScreenshotKey { NSEvent.removeMonitor(localScreenshotKey) }
         UploadCenter.shared.stop()
     }

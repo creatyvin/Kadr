@@ -26,11 +26,13 @@ def digest(f):
     return h.hexdigest()
 expected = {f.relative_to(folder) for f in folder.rglob('*') if f.is_file()}
 found = {f.relative_to(tree) for f in tree.rglob('*') if f.is_file() and '$PLUGINSDIR' not in f.parts}
-assert found == expected | {pathlib.Path('Uninstall.exe')}, (found-expected,expected-found)
+# 7-Zip represents NSIS's dynamic output directory as literal $OUTDIR.
+uninstaller = pathlib.Path('$OUTDIR/Uninstall.exe')
+assert found == expected | {uninstaller}, (found-expected,expected-found)
 for path in expected:
     assert digest(folder/path) == digest(tree/path), path
 print('Identical files:',len(expected))
-for p,arch in [(setup,0x14c),(tree/'Kadr.exe',0x8664),(tree/'Uninstall.exe',0x14c)]:
+for p,arch in [(setup,0x14c),(tree/'Kadr.exe',0x8664),(tree/uninstaller,0x14c)]:
     exe = pefile.PE(str(p),fast_load=True)
     assert exe.FILE_HEADER.Machine == arch
     assert exe.OPTIONAL_HEADER.Subsystem == 2

@@ -55,7 +55,15 @@
 <p>Видео</p><div class="line"><span class="path" id="moviePath"></span><button data-show="movie">Открыть</button><button data-folder="movie">Выбрать…</button></div></div>
 <div class="card"><h2>Запуск</h2><label class="check"><input id="startup" type="checkbox"> Запускать Kadr при входе в Windows</label><p>При закрытии окна Kadr остаётся в области уведомлений. Для выхода используйте меню значка рядом с часами.</p></div>
 <div class="card"><h2>Клавиши</h2><p id="allkeys"></p><p>В редакторе снимка нажмите Z для стрелки, A для рамки или Q для карандаша. Ctrl+C копирует выделение, Ctrl+S сохраняет PNG.</p></div>
-<p>Kadr 0.12.0 · Windows x64 · Предварительная версия</p></section>
+<div class="card" id="updateCard" hidden>
+<h2>Обновления Kadr</h2>
+<label class="check"><input type="checkbox" id="autoUpdate"> Обновлять автоматически при выходе</label>
+<p>Проверка на GitHub раз в сутки. Новая версия установится после выхода, когда нет незавершённых задач.</p>
+<p id="updateText" role="status"></p>
+<button id="checkUpdate">Проверить обновления</button>
+<button class="primary" id="restartUpdate" hidden>Обновить и перезапустить</button>
+</div>
+<p id="version"></p></section>
 </main><div id="toast" role="status" hidden></div>
 <script src="app.js"></script><script src="recorder.js"></script>
 </body></html>
