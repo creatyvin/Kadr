@@ -2,9 +2,9 @@
 
 Сделайте снимок экрана, выделите важное стрелкой или запишите короткое объяснение с камерой и голосом. Файлы сохраняются на компьютере. Можно отдельно включить закрытую загрузку новых записей Kadr и Zoom на YouTube.
 
-[**Скачать для Mac**](https://github.com/creatyvin/Kadr/releases/download/v0.15.0/Kadr-0.15.0-macOS-Universal.dmg) · [**Скачать для Windows**](https://github.com/creatyvin/Kadr/releases/download/v0.15.0/Kadr-0.15.0-Windows-x64-Setup.exe) · [Все выпуски](https://github.com/creatyvin/Kadr/releases)
+[**Скачать для Mac**](https://github.com/creatyvin/Kadr/releases/download/v0.15.1/Kadr-0.15.1-macOS-Universal.dmg) · [**Скачать для Windows**](https://github.com/creatyvin/Kadr/releases/download/v0.15.1/Kadr-0.15.1-Windows-x64-Setup.exe) · [Все выпуски](https://github.com/creatyvin/Kadr/releases)
 
-| Kadr 0.15.0 | Снимок | Панель записи |
+| Kadr 0.15.1 | Снимок | Панель записи |
 | --- | --- | --- |
 | macOS 14+ · Apple Silicon и Intel | ⇧⌘9 | ⇧⌘7 |
 | Windows 10/11 x64 · предварительная версия | Ctrl + Shift + 9 | Ctrl + Shift + 7 |
@@ -13,9 +13,11 @@
 
 **[Сайт Kadr](https://kadr.creatyvin.com/)** · Начиная с 0.13.0 публичная версия проверяет обновления раз в сутки. После проверки подписи новая версия установится при выходе, когда нет незавершённых задач. В настройках можно отключить автоматику или проверить новую версию вручную. Для перехода с 0.12.0 установите обновление вручную один раз.
 
+Для сохранения снимка или фото нажмите **⌘S** на Mac или **Ctrl+S** на Windows. Выберите имя файла и папку. Отмена возвращает в редактор с прежней разметкой. На Mac кнопка **«Сохранить…»** в плеере также открывает выбор места для видео.
+
 Во время записи включите карандаш кнопкой или повторным нажатием сочетания записи. Удерживайте **Z** для стрелки, **A** для рамки или **Q** для свободного рисования. **Esc** возвращает управление мышью, **Delete** очищает рисунки. Подсветку кликов можно отключить кнопкой с указателем.
 
-Для снимков и записи вход не нужен. В публичной версии 0.15.0 откройте **YouTube и Zoom → Войти через Google** и подтвердите канал. [Как подключить канал](Docs/YouTube.ru.md) · [Первые шаги](Docs/Start.ru.txt) · [Инструкция для Mac](Docs/README.ru.md) · [Кнопки редактора](Docs/Buttons.ru.md)
+Для снимков и записи вход не нужен. В публичной версии 0.15.1 откройте **YouTube и Zoom → Войти через Google** и подтвердите канал. [Как подключить канал](Docs/YouTube.ru.md) · [Первые шаги](Docs/Start.ru.txt) · [Инструкция для Mac](Docs/README.ru.md) · [Кнопки редактора](Docs/Buttons.ru.md)
 
 ![Редактор снимка в Kadr на Mac](Docs/Editor.png)
 
@@ -25,7 +27,7 @@ Kadr captures screenshots, takes photos and records camera or screen videos. The
 
 [Download installers and checksums](https://github.com/creatyvin/Kadr/releases) · [Build distribution packages](Docs/Packaging.md) · [MIT license](LICENSE)
 
-Local capture works without an account. Version 0.13.0 and plain source builds use a personal Desktop OAuth registration with YouTube Data API v3 enabled. The 0.15.0 public distribution supports an embedded desktop registration for browser sign-in. Keep JSON files, login codes, tokens and recordings out of issues and pull requests.
+Local capture works without an account. Version 0.13.0 and plain source builds use a personal Desktop OAuth registration with YouTube Data API v3 enabled. The 0.15.1 public distribution supports an embedded desktop registration for browser sign-in. Keep JSON files, login codes, tokens and recordings out of issues and pull requests.
 
 ## Build and run on Apple Silicon
 
@@ -60,7 +62,7 @@ Use the top-left camera button before or during a recording to switch to screen 
 
 ![Quick recording controls](Docs/QuickBubble.png)
 
-**Live annotations in 0.15.0 builds.** Use the pointer button during screen recording to toggle the yellow click ring. Click the pencil or repeat the recording shortcut (Mac **⇧⌘7**, Windows **Ctrl+Shift+7**) to draw. Choose a tool and drag, or hold **Z** for an arrow, **A** for a rectangle or **Q** for a pen while moving the pointer. Tap **Shift** to change color. Undo with **⌘Z** or **Ctrl+Z** and add **Shift** to redo. **Esc** returns control to the underlying app and keeps the marks visible. Open drawing mode again and press **Delete** to clear them from subsequent frames. The toolbar stays out of the video. Only the recorded display receives marks. Windows requires Windows 10 version 2004 or later for live annotations.
+**Live annotations.** Use the pointer button during screen recording to toggle the yellow click ring. Click the pencil or repeat the recording shortcut (Mac **⇧⌘7**, Windows **Ctrl+Shift+7**) to draw. Choose a tool and drag, or hold **Z** for an arrow, **A** for a rectangle or **Q** for a pen while moving the pointer. Tap **Shift** to change color. Undo with **⌘Z** or **Ctrl+Z** and add **Shift** to redo. **Esc** returns control to the underlying app and keeps the marks visible. Open drawing mode again and press **Delete** to clear them from subsequent frames. The toolbar stays out of the video. Only the recorded display receives marks. Windows requires Windows 10 version 2004 or later for live annotations.
 
 Use **⇧⌘8** to switch modes in the camera window. Choose a camera and a microphone in the top bar. Selecting a microphone enables voice recording after macOS authorization. Kadr remembers both devices and the mute setting for **⇧⌘7**. If the selected microphone disconnects, choose another or mute before recording. A missing camera falls back to an available one on the next launch. Recording starts only when you click **Start recording**. Microphone audio is opt-in. System audio is excluded.
 
@@ -104,12 +106,14 @@ The main photo controls sit below the image. Choose **Select area**, use your Ka
 | Color square | Click or tap either Shift key to cycle red → lime → cyan → yellow |
 | Undo | ⌘Z |
 | Redo | ⇧⌘Z |
-| Save and close | ⌘S |
+| Choose a file name and folder, then save | ⌘S |
 | Copy and close | Space or ⌘C |
 
 Click a drawing tool to keep it active for several marks. Click it again to return to moving the selection. Hold Shift while drawing to constrain a square or snap an arrow to a 45° increment. Only a separate Shift tap changes color. Each new capture starts in red. Physical A, Z and Q work with Cyrillic layouts. Esc discards the capture and ⌘A selects the whole display or photo.
 
-Settings include independent screen and camera shortcuts, camera timer, launch at login, language, separate image and video folders, file format (PNG, JPEG or BMP) and 1× Retina scaling. Photos and screenshots use the configured folder, initially Desktop. Choose **Save** in the player or the close dialog to save to the chosen video folder (initially ~/Movies/Ролики) and close the preview. The filename is automatic. **Save As…** opens the macOS panel for a custom name and location. Both actions copy the saved MP4 as a file for pasting with ⌘V in compatible apps. A numeric suffix protects existing movies. If saving fails, the preview stays open for retry. Closing a live recording and choosing **Save** finishes and saves it in one step. **Cancel** returns to the previous state.
+Settings include independent screen and camera shortcuts, camera timer, launch at login, language, separate image and video folders, file format (PNG, JPEG or BMP) and 1× Retina scaling.
+
+**Save…** opens the macOS file dialog for screenshots, photos and recordings. Kadr suggests a name and starts in the configured folder (initially Desktop for images and ~/Movies/Ролики for video). Choosing a different location for one file leaves these settings unchanged. Canceling the dialog keeps the selection and annotations or returns to the recorded video. A successful local video save also copies the MP4 file for pasting with ⌘V. On Windows, **Ctrl+S** opens the save dialog for the current PNG.
 
 ## Filenames
 

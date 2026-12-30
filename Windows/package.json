@@ -2,7 +2,7 @@
   "name": "kadr",
   "productName": "Kadr",
   "description": "Kadr for Windows",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "license": "MIT",
   "main": "main.cjs"
 }

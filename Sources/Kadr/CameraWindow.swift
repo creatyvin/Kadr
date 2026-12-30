@@ -482,8 +482,9 @@ final class CameraWindow: NSObject, NSWindowDelegate {
         alert.messageText = movie.phase.live
             ? tr("Stop and save this recording?", "Остановить и сохранить запись?")
             : tr("Save this recording?", "Сохранить запись?")
-        alert.informativeText = tr("Kadr will save the MP4 to ", "Kadr сохранит видео в ") + movie.movieFolder.path
-        alert.addButton(withTitle: tr("Save", "Сохранить"))
+        alert.informativeText = tr("Choose a name and folder for the MP4 in the next window.",
+                                   "В следующем окне можно выбрать имя и папку для файла MP4.")
+        alert.addButton(withTitle: tr("Save…", "Сохранить…"))
         alert.addButton(withTitle: tr("Cancel", "Отмена")).keyEquivalent = "\u{1b}"
         alert.addButton(withTitle: tr("Delete", "Удалить")).hasDestructiveAction = true
         switch alert.runModal() {

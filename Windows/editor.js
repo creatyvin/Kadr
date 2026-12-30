@@ -71,7 +71,8 @@ async function finish(action){
     c.translate(-select.x,-select.y)
     content(c)
     await call('end',action,out.toDataURL('image/png'))
-  }catch(e){busy=false;$('hint').textContent=e.message;$('hint').hidden=false}
+  }catch(e){$('hint').textContent=e.message;$('hint').hidden=false}
+  finally{busy=false}
 }
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>tool(b.dataset.tool)
 $('undo').onclick=()=>{if(marks.length)redo.push(marks.pop());render()}

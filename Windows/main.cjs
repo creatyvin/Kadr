@@ -9,6 +9,7 @@ const {YouTube,login,matches,desktopClient}=require('./youtube.cjs')
 const {ZoomScan,statMovie,sameFile}=require('./zoom.cjs')
 const {Updater}=require('./updates.cjs')
 const {MovieMarkup}=require('./markup.cjs')
+const {savePNG}=require('./save.cjs')
 let markup,capturedDisplay
 const here=f=>path.join(__dirname,f)
 const url=f=>pathToFileURL(here(f)).href
@@ -375,9 +376,14 @@ ipcMain.handle('kadr',async (e,key,...args)=>{
         const image=nativeImage.createFromDataURL(data)
         if(image.isEmpty())throw Error('Пустой снимок.')
         if(action==='copy')clipboard.writeImage(image)
-        else fs.writeFileSync(fileFor('photo','png'),image.toPNG(),{flag:'wx'})
+        else {
+          let suggestion
+          try{suggestion=fileFor('photo','png')}
+          catch{suggestion=path.join(app.getPath('pictures'),'Kadr '+stamp()+'.png')}
+          if(!await savePNG(dialog,s.win,image,suggestion))return
+        }
       }
-      s.win.close()
+      if(!s.win.isDestroyed())s.win.close()
     }
     return
   }

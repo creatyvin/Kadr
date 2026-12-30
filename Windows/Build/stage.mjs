@@ -8,7 +8,7 @@ const isPublic=process.env.KADR_PUBLIC==='1'
 const root=isPublic?'.build/share/public':'.build/share'
 const res=path.join(root,'payload')
 fs.mkdirSync(res,{recursive:true})
-const files=['app.css','app.js','ink.js','markup.html','markup.js','markup.cjs','editor.html','editor.js','index.html','main.cjs','package.json','preload.cjs','recorder.js','youtube.cjs','zoom.cjs','updates.cjs']
+const files=['app.css','app.js','ink.js','markup.html','markup.js','markup.cjs','editor.html','editor.js','index.html','main.cjs','package.json','preload.cjs','recorder.js','save.cjs','youtube.cjs','zoom.cjs','updates.cjs']
 for(const f of files)fs.copyFileSync('Windows/'+f,path.join(res,f))
 for(const f of ['GoogleMark.png','Kadr-test.mp4'])fs.copyFileSync('Resources/'+f,path.join(res,f))
 if(!isPublic){

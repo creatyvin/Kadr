@@ -4,6 +4,7 @@ import AVKit
 import CoreImage
 import ScreenCaptureKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension Checks {
     static func movies() async throws {
@@ -220,19 +221,30 @@ extension Checks {
         movie.onSaved = { saves.append($0) }
         check(!movie.requestClose(camera: model) { .cancel } && movie.reviewPlayer === player && saves.isEmpty,
               "dismiss close prompt and return to the same player")
-        movie.saveAs { _ in nil }
+        let expected = dir.appendingPathComponent("другое имя.mp4")
+        let suggested = output.appendingPathComponent(movie.filename + ".mp4")
+        var destination: URL?
+        var promptCount = 0
+        movie.chooseDestination = { url, type in
+            promptCount += 1
+            check(url == suggested && type == .mpeg4Movie, "Save proposes the capture name in the video folder")
+            return destination
+        }
+        movie.save()
         check(movie.hasMovie && movie.reviewPlayer === player && saves.isEmpty && board.string(forType: .string) == "original",
-              "canceling Save As preserves the player, clipboard and temporary file")
+              "canceling Save preserves the player, clipboard and temporary file")
+        destination = suggested
         try Data("blocked folder".utf8).write(to: output)
         movie.save()
         check(movie.phase == .ready && movie.hasMovie && movie.issue != nil && saves.isEmpty
               && movie.reviewPlayer === player && player.currentItem != nil, "failed save preserves playback and permits retry")
         check(board.string(forType: .string) == "original", "save error must not overwrite the pasteboard")
         try FileManager.default.removeItem(at: output)
-        let expected = output.appendingPathComponent(movie.filename + ".mp4")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
+        destination = expected
         let closeNow = movie.requestClose(camera: model) { .save }
-        check(!closeNow && saves == [expected] && FileManager.default.fileExists(atPath: expected.path),
-              "Save from the close prompt commits an automatically named movie before notifying the window")
+        check(!closeNow && promptCount == 3 && saves == [expected] && FileManager.default.fileExists(atPath: expected.path),
+              "Save from the close prompt asks for a destination before notifying the window")
         check(!movie.hasMovie && movie.reviewPlayer == nil && player.currentItem == nil && movie.issue == nil,
               "successful save releases temporary movie and player")
         check(RecentItem.items.first?.url == expected, "saved movie in Gallery")
@@ -241,7 +253,7 @@ extension Checks {
         movie.cancel()
         check(saves.count == 1 && FileManager.default.fileExists(atPath: expected.path), "no duplicate save or deletion on close")
 
-        for mode in ["button", "live", "discard", "saveAs", "replace"] {
+        for mode in ["button", "live", "discard", "cancelLive", "replace"] {
             let video = FakeCamera()
             let preview = CameraModel(mode: .video, status: { .authorized }, makeStream: { _ in video })
             preview.open()
@@ -251,11 +263,19 @@ extension Checks {
             board.setString("sentinel", forType: .string)
             var urls: [URL] = []
             session.onSaved = { urls.append($0) }
+            let chosen = dir.appendingPathComponent(mode == "replace" ? "button.mp4" : mode + ".mp4")
+            var prompts = 0
+            session.chooseDestination = { suggestion, type in
+                prompts += 1
+                check(type == .mpeg4Movie && suggestion.deletingLastPathComponent().standardizedFileURL == output.standardizedFileURL,
+                      "the configured folder is only a starting point")
+                return mode == "cancelLive" && prompts == 1 ? nil : chosen
+            }
             session.begin(camera: preview, screen: screen, circle: .zero)
             for _ in 0..<120 where session.phase == .preparing { try await Task.sleep(for: .milliseconds(50)) }
             check(session.phase == .recording, "short test recording started")
             try await Task.sleep(for: .milliseconds(120))
-            if mode == "live" {
+            if mode == "live" || mode == "cancelLive" {
                 check(!session.requestClose(camera: preview) { .cancel } && session.phase == .recording,
                       "cancel while recording resumes the live session")
                 session.togglePause()
@@ -268,31 +288,20 @@ extension Checks {
             for _ in 0..<100 where session.phase == .stopping { try await Task.sleep(for: .milliseconds(50)) }
             if mode == "discard" {
                 let item = session.reviewPlayer
-                check(session.requestClose(camera: preview) { .discard } && urls.isEmpty, "discard does not save")
+                check(session.requestClose(camera: preview) { .discard } && urls.isEmpty && prompts == 0, "discard does not save")
                 session.cancel()
                 check(!session.hasMovie && item?.currentItem == nil, "discard releases unsaved video")
                 check(board.string(forType: .string) == "sentinel", "discard never copies a temporary file")
             } else {
-                if mode == "button" {
-                    check(session.phase == .ready && urls.isEmpty, "Stop still opens review until the user chooses Save")
+                if mode != "live" {
+                    check(session.phase == .ready && session.hasMovie && urls.isEmpty && session.reviewPlayer != nil,
+                          "Stop or a canceled save on close opens the unsaved preview")
+                    check(prompts == (mode == "cancelLive" ? 1 : 0) && board.string(forType: .string) == "sentinel",
+                          "no clipboard change until confirmation")
                     session.save()
                 }
-                if mode == "saveAs" || mode == "replace" {
-                    let chosen = dir.appendingPathComponent("пример с пробелами.mp4")
-                    if mode == "saveAs" {
-                        session.saveAs { _ in output.appendingPathComponent("missing/bad.mp4") }
-                        check(session.hasMovie && session.issue != nil && urls.isEmpty && copiedFile() == nil,
-                              "failed Save As keeps the unsaved video")
-                    }
-                    session.saveAs { suggestion in
-                        check(suggestion.lastPathComponent == session.filename + ".mp4", "Save As suggests regular filename")
-                        return chosen
-                    }
-                    check(urls == [chosen], "Save As writes exactly the confirmed destination")
-                } else {
-                    check(urls.count == 1 && urls[0].deletingLastPathComponent().standardizedFileURL == output.standardizedFileURL,
-                          "both save paths use the configured video folder")
-                }
+                check(urls == [chosen] && prompts == (mode == "cancelLive" ? 2 : 1),
+                      "each explicit Save uses one panel and writes exactly the confirmed destination")
                 check(copiedFile() == urls[0] && board.types?.contains(.fileURL) == true, "chat pasteboard contains the saved MP4")
                 check(RecentItem.items.first?.url == urls[0], "saved URL also in gallery")
                 let tracks = try await AVURLAsset(url: urls[0]).loadTracks(withMediaType: .video)

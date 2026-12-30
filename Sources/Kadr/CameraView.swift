@@ -201,12 +201,9 @@ struct CameraView: View {
                 Spacer()
                 if movie.hasMovie {
                     UploadMovieButton(movie: movie)
-                    Button(tr("Save As…", "Сохранить как…")) { movie.saveAs() }
-                        .buttonStyle(.bordered).controlSize(.large).fixedSize()
+                    primary(tr("Save…", "Сохранить…"), "square.and.arrow.down", movie.save)
                         .help(tr("Choose a file name and folder, then copy the file",
                                  "Выбрать имя и папку, затем скопировать файл"))
-                    primary(tr("Save", "Сохранить"), "square.and.arrow.down", movie.save)
-                        .help(tr("Save in the video folder and copy the file", "Сохранить в папку видеозаписей и скопировать файл"))
                 }
             }
         } else if movie.busy {

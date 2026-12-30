@@ -59,9 +59,11 @@ final class Session: NSObject {
     private let pasteboard: NSPasteboard
     private var finished = false
     private var handlingCommand = false
+    private var choosingDestination = false
     var onFinish: ((String?) -> Void)?
 
     var filename = Files.name()
+    var chooseDestination = Files.chooseDestination
     var onCamera: (() -> Void)?
     var onSettings: (() -> Void)?
     var isPhoto: Bool { windows.first?.overlay.isPhoto == true }
@@ -104,6 +106,11 @@ final class Session: NSObject {
 
     func show() {
         guard !finished else { return }
+        // A nested screenshot can finish while this editor's save panel is still open.
+        if choosingDestination {
+            NSApp.modalWindow?.makeKeyAndOrderFront(nil)
+            return
+        }
         NSApp.activate()
         for window in windows { window.orderFrontRegardless() }
         let current = windows.first { $0.frame.contains(NSEvent.mouseLocation) } ?? windows.first
@@ -136,7 +143,18 @@ final class Session: NSObject {
                 try Files.copy(view.result(), to: pasteboard)
                 finish(tr("Copied", "Скопировано"))
             case .save:
-                let url = try Files.save(view.result(), folder: Preferences.folder, format: Preferences.format, base: filename)
+                let format = Preferences.format
+                let suggestion = Files.suggestedURL(folder: Preferences.folder, base: filename, fileExtension: format.rawValue)
+                // The capture windows sit above system panels on every display.
+                hide()
+                choosingDestination = true
+                let destination = chooseDestination(suggestion, format.type)
+                choosingDestination = false
+                guard let url = destination, !finished else {
+                    show()
+                    return
+                }
+                try Files.save(view.result(), to: url, format: format)
                 saved(url)
             }
         } catch { failure(error) }

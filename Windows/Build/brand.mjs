@@ -16,8 +16,8 @@ const versions=Resource.VersionInfo.fromEntries(res.entries)
 assert.ok(versions.length)
 for (const version of versions) {
   for (const language of version.getAllLanguagesForStringValues()) {
-    version.setFileVersion('0.15.0.0',language.lang)
-    version.setProductVersion('0.15.0.0',language.lang)
+    version.setFileVersion('0.15.1.0',language.lang)
+    version.setProductVersion('0.15.1.0',language.lang)
     version.setStringValues(language,{ProductName:'Kadr',FileDescription:'Kadr',CompanyName:'Kadr contributors',
       LegalCopyright:'Copyright 2026 Kadr contributors',InternalName:'Kadr',OriginalFilename:'Kadr.exe'})
   }

@@ -53,7 +53,7 @@ enum Control: Hashable {
         case .undo: return tr("Undo", "Отменить действие") + "  ⌘Z"
         case .redo: return tr("Redo", "Повторить") + "  ⇧⌘Z"
         case .settings: return tr("Kadr Settings", "Настройки Kadr") + "  ⌘,"
-        case .save: return tr("Save", "Сохранить") + "  ⌘S"
+        case .save: return tr("Save…", "Сохранить…") + "  ⌘S"
         case .copy: return tr("Copy and close  ·  Space or ⌘C", "Скопировать и закрыть  ·  Пробел или ⌘C")
         case .retake: return tr("Retake", "Переснять")
         case .selectArea: return tr("Select area", "Выделить зону")

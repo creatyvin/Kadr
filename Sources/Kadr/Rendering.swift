@@ -142,7 +142,17 @@ enum FileFormat: String, CaseIterable {
             throw failure
         }
         let options: [CFString: Any] = self == .jpg ? [kCGImageDestinationLossyCompressionQuality: 0.95] : [:]
-        CGImageDestinationAddImage(dest, image, options as CFDictionary)
+        // A cropped CGImage can keep the full screen's row stride, which the BMP encoder rejects.
+        if self == .bmp && (image.bytesPerRow != image.width * 4 || image.bitsPerPixel != 32) {
+            guard let bitmap = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                                         bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw failure }
+            bitmap.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            guard let packed = bitmap.makeImage() else { throw failure }
+            CGImageDestinationAddImage(dest, packed, options as CFDictionary)
+        } else {
+            CGImageDestinationAddImage(dest, image, options as CFDictionary)
+        }
         guard CGImageDestinationFinalize(dest) else { throw failure }
         return data as Data
     }
@@ -158,23 +168,53 @@ enum Files {
         return [stamp, app, source?.title].compactMap { $0 }.joined(separator: " — ")
     }
 
-    static func save(_ image: CGImage, folder: URL, format: FileFormat, base: String = name()) throws -> URL {
-        let data = try format.encode(image)
-        return try writeUnique(folder: folder, base: base, fileExtension: format.rawValue) { url in
-            try data.write(to: url, options: .withoutOverwriting)
+    private static func candidates(folder: URL, base: String, fileExtension: String) -> some Sequence<URL> {
+        (1...999).lazy.map { index in
+            let name = index == 1 ? base : "\(base) (\(index))"
+            return folder.appendingPathComponent(name).appendingPathExtension(fileExtension)
         }
+    }
+
+    static func suggestedURL(folder: URL, base: String, fileExtension: String) -> URL {
+        candidates(folder: folder, base: base, fileExtension: fileExtension)
+            .first { !FileManager.default.fileExists(atPath: $0.path) }
+            ?? folder.appendingPathComponent(base).appendingPathExtension(fileExtension)
+    }
+
+    @MainActor
+    static func chooseDestination(_ suggestion: URL, type: UTType) -> URL? {
+        let folder = suggestion.deletingLastPathComponent()
+        if folder.standardizedFileURL == Preferences.defaultMovieFolder.standardizedFileURL {
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [type]
+        panel.canCreateDirectories = true
+        panel.nameFieldStringValue = suggestion.lastPathComponent
+        panel.directoryURL = folder
+        panel.level = .modalPanel
+        NSApp.activate()
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    static func save(_ image: CGImage, to destination: URL, format: FileFormat) throws {
+        try format.encode(image).write(to: destination, options: .atomic)
     }
 
     static func saveMovie(_ source: URL, folder: URL, base: String) throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
-        return try writeUnique(folder: folder, base: base, fileExtension: "mp4") { destination in
+        for destination in candidates(folder: folder, base: base, fileExtension: "mp4") {
             // Move the finalized MP4 without replacing an earlier recording or re-encoding it.
-            try fm.moveItem(at: source, to: destination)
+            do {
+                try fm.moveItem(at: source, to: destination)
+                return destination
+            } catch CocoaError.fileWriteFileExists { continue }
         }
+        throw Failure(tr("Could not find a free file name.", "Не удалось подобрать свободное имя файла."))
     }
 
-    // Only the system Save As dialog can authorize replacement. Keep the original
+    // Only the system save dialog can authorize replacement. Keep the original
     // playable until the full MP4 has been committed, including on an external drive.
     static func saveMovie(_ source: URL, to destination: URL) throws -> URL {
         let fm = FileManager.default
@@ -199,19 +239,6 @@ enum Files {
         guard url.isFileURL, FileManager.default.fileExists(atPath: url.path) else { return false }
         board.clearContents()
         return board.writeObjects([url as NSURL])
-    }
-
-    private static func writeUnique(folder: URL, base: String, fileExtension: String,
-                                    write: (URL) throws -> Void) throws -> URL {
-        for index in 1...999 {
-            let name = index == 1 ? base : "\(base) (\(index))"
-            let url = folder.appendingPathComponent(name).appendingPathExtension(fileExtension)
-            do {
-                try write(url)
-                return url
-            } catch CocoaError.fileWriteFileExists { continue }
-        }
-        throw Failure(tr("Could not find a free file name.", "Не удалось подобрать свободное имя файла."))
     }
 
     static func copy(_ image: CGImage, to board: NSPasteboard = .general) throws {

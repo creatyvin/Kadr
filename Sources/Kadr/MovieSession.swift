@@ -26,6 +26,7 @@ final class MovieSession: ObservableObject {
     private let fixedMovieFolder: URL?
     // Resolve the current preference at save time, including in an open preview.
     var movieFolder: URL { fixedMovieFolder ?? Preferences.movieFolder }
+    var chooseDestination = Files.chooseDestination
     private let pasteboard: NSPasteboard
     private(set) var fileCopied: Bool?
     private let store: UserDefaults
@@ -232,7 +233,11 @@ final class MovieSession: ObservableObject {
                 guard token == id else { try? FileManager.default.removeItem(at: file); return }
                 temporary = file
                 let auto = warning == nil ? uploads?.autoOptions(for: .kadr, started: started) : nil
-                if (saveWhenReady || auto != nil) && persistMovie(upload: auto, automatic: true) { return }
+                if saveWhenReady {
+                    // Explicit Save on close must allow cancellation, even with auto-upload enabled.
+                    if let destination = chooseMovieURL(),
+                       persistMovie(to: destination, upload: auto, automatic: true) { return }
+                } else if let auto, persistMovie(upload: auto, automatic: true) { return }
                 let player = AVPlayer(url: file)
                 player.allowsExternalPlayback = false
                 reviewPlayer = player
@@ -254,29 +259,15 @@ final class MovieSession: ObservableObject {
         reviewPlayer = nil
     }
 
+    private func chooseMovieURL() -> URL? {
+        let suggestion = Files.suggestedURL(folder: movieFolder, base: filename, fileExtension: "mp4")
+        return chooseDestination(suggestion, .mpeg4Movie)
+    }
+
     func save() {
-        guard phase == .ready else { return }
-        reviewPlayer?.pause()
-        _ = persistMovie()
-    }
-
-    func saveAs() {
-        saveAs { suggestion in
-            let panel = NSSavePanel()
-            panel.allowedContentTypes = [.mpeg4Movie]
-            panel.canCreateDirectories = true
-            panel.nameFieldStringValue = suggestion.lastPathComponent
-            panel.directoryURL = suggestion.deletingLastPathComponent()
-            panel.level = .modalPanel
-            return panel.runModal() == .OK ? panel.url : nil
-        }
-    }
-
-    func saveAs(choose: (URL) -> URL?) {
         guard phase == .ready, hasMovie else { return }
         reviewPlayer?.pause()
-        let suggestion = movieFolder.appendingPathComponent(filename).appendingPathExtension("mp4")
-        guard let destination = choose(suggestion) else { return }
+        guard let destination = chooseMovieURL() else { return }
         _ = persistMovie(to: destination)
     }
 

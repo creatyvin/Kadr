@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 @main
 @MainActor
@@ -22,7 +23,7 @@ enum Checks {
         try editorKeys()
         try permissions()
         try panels()
-        lifecycle()
+        try lifecycle()
         try photoEditor()
         try await camera()
         try await inputs()
@@ -102,10 +103,16 @@ enum Checks {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let first = try Files.save(top, folder: folder, format: .png, base: "test")
-        let second = try Files.save(snapshot.image, folder: folder, format: .png, base: "test")
-        check(first != second && second.lastPathComponent == "test (2).png", "avoid overwrites")
-        try check(NSBitmapImageRep(data: Data(contentsOf: first))?.pixelsWide == top.width, "original intact")
+        for format in FileFormat.allCases {
+            let first = Files.suggestedURL(folder: folder, base: "test", fileExtension: format.rawValue)
+            try Files.save(top, to: first, format: format)
+            let second = Files.suggestedURL(folder: folder, base: "test", fileExtension: format.rawValue)
+            check(second.lastPathComponent == "test (2)." + format.rawValue, "suggest an unused name")
+            try check(NSBitmapImageRep(data: Data(contentsOf: first))?.pixelsWide == top.width, "original intact")
+            try Files.save(snapshot.image, to: first, format: format)
+            try check(NSBitmapImageRep(data: Data(contentsOf: first))?.pixelsWide == snapshot.image.width,
+                      "replace the file explicitly chosen in the panel")
+        }
     }
 
     static func cache(_ view: NSView, name: String) throws {
@@ -219,7 +226,7 @@ enum Checks {
         check(command == nil, "Control drag no longer triggers an extra action")
     }
 
-    static func lifecycle() {
+    static func lifecycle() throws {
         guard let screen = NSScreen.main else { fatalError("No desktop session") }
         let snap = Snapshot(image: Sample.image(width: 720, height: 480), size: screen.frame.size)
         weak var previous: Session?
@@ -279,8 +286,44 @@ enum Checks {
         check(!window.isVisible, "suspend toolbar after taking still")
         overToolbar.finish()
         check(window.isVisible && window.overlay.selection == selected, "restore underlying editor on escape")
-        stack.finishAll()
+        let previousItems = RecentItem.items
+        let format = Preferences.format
+        let folder = Preferences.folder
+        let base = original.filename
+        let chosen = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + " снимок." + format.rawValue)
+        defer {
+            RecentItem.items = previousItems
+            try? FileManager.default.removeItem(at: chosen)
+        }
+        var prompts = 0
+        original.chooseDestination = { suggestion, type in
+            prompts += 1
+            check(!window.isVisible && suggestion.deletingLastPathComponent().standardizedFileURL == folder.standardizedFileURL,
+                  "hide the overlay and start in the configured folder")
+            check(suggestion.lastPathComponent == base + "." + format.rawValue && type == format.type,
+                  "offer the screenshot name with its configured type")
+            if prompts == 1 {
+                let nested = push(CaptureWindow(screen: screen, snapshot: snap))
+                nested.finish()
+                check(!window.isVisible, "closing a nested screenshot leaves the save dialog in front")
+            }
+            return prompts == 1 ? nil : chosen
+        }
+        send(1, "s", .command)
+        check(prompts == 1 && stack.current === original && window.isVisible && window.overlay.selection == selected,
+              "canceling the keyboard save restores the selected screenshot")
+        check(!FileManager.default.fileExists(atPath: chosen.path) && RecentItem.items.map(\.url) == previousItems.map(\.url),
+              "cancel leaves disk and gallery alone")
+        window.overlay.tools.buttons[.save]?.performClick(nil)
+        original.chooseDestination = Files.chooseDestination
+        check(prompts == 2 && RecentItem.items.first?.url == chosen && Preferences.folder == folder,
+              "toolbar save uses the chosen file once without changing the configured folder")
+        try check(NSBitmapImageRep(data: Data(contentsOf: chosen))?.pixelsWide == snap.image.width,
+                  "the custom file contains the screenshot")
         check(stack.current == nil && !window.isVisible, "clean up all capture windows")
+        _ = push(CaptureWindow(screen: screen, snapshot: snap))
+        stack.finishAll()
+        check(stack.current == nil, "finish all editors")
     }
 
     static func panels() throws {

@@ -17,14 +17,14 @@ InstallDir "$LOCALAPPDATA\Programs\Kadr"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 SetDatablockOptimize on
-BrandingText "Kadr   0.15.0"
-VIProductVersion "0.15.0.0"
+BrandingText "Kadr   0.15.1"
+VIProductVersion "0.15.1.0"
 VIAddVersionKey "ProductName" "Kadr"
 VIAddVersionKey "FileDescription" "Kadr for Windows x64"
 VIAddVersionKey "CompanyName" "Kadr contributors"
 VIAddVersionKey "LegalCopyright" "Copyright 2026 Kadr contributors"
-VIAddVersionKey "FileVersion" "0.15.0"
-VIAddVersionKey "ProductVersion" "0.15.0"
+VIAddVersionKey "FileVersion" "0.15.1"
+VIAddVersionKey "ProductVersion" "0.15.1"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
@@ -107,7 +107,7 @@ Section "Kadr"
   CreateShortcut "$SMPROGRAMS\Kadr.lnk" "$INSTDIR\Kadr.exe" "" "$INSTDIR\Kadr.exe" 0
   CreateShortcut "$DESKTOP\Kadr.lnk" "$INSTDIR\Kadr.exe" "" "$INSTDIR\Kadr.exe" 0
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "Kadr"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.15.0"
+  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.15.1"
   WriteRegStr HKCU "${APPKEY}" "Publisher" "Kadr contributors"
   WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\Kadr.exe"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"

@@ -8,7 +8,32 @@ const os=require('node:os')
 const path=require('node:path')
 const {YouTube,login,matches,sessionURL,desktopClient}=require('../youtube.cjs')
 const {ZoomScan,isZoom,hasMp4Metadata,statMovie,sameFile}=require('../zoom.cjs')
+const {savePNG}=require('../save.cjs')
 const sample='Resources/Kadr-test.mp4'
+test('Save asks for a PNG, keeps the crop on cancel, and only writes the chosen path',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'kadr-save-'))
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}))
+  const suggested=path.join(dir,'Kadr.png'),chosen=path.join(dir,'другой файл.PNG')
+  const image={toPNG:()=>Buffer.from('new image')},owner={isDestroyed:()=>false}
+  let result={canceled:true}
+  const dialog={showSaveDialog:async(win,options)=>{
+    assert.equal(win,owner)
+    assert.equal(options.defaultPath,suggested)
+    assert.deepEqual(options.filters[0].extensions,['png'])
+    return result
+  }}
+  await fs.writeFile(chosen,'original')
+  assert.equal(await savePNG(dialog,owner,image,suggested),false)
+  assert.equal(await fs.readFile(chosen,'utf8'),'original')
+  result={canceled:false,filePath:path.join(dir,'other.jpg')}
+  await assert.rejects(savePNG(dialog,owner,image,suggested),/png/)
+  result={canceled:false,filePath:chosen}
+  await assert.rejects(savePNG(dialog,owner,{toPNG:()=>{throw Error('encode')}},suggested),/encode/)
+  assert.equal(await fs.readFile(chosen,'utf8'),'original')
+  assert.equal(await savePNG(dialog,owner,image,suggested),true)
+  assert.equal(await fs.readFile(chosen,'utf8'),'new image')
+  assert.deepEqual(await fs.readdir(dir),[path.basename(chosen)])
+})
 test('updater only accepts signed, newer Kadr builds with the exact bytes',async()=>{
   const {publicKey,privateKey}=crypto.generateKeyPairSync('ed25519')
   const pin=publicKey.export({format:'jwk'}).x
